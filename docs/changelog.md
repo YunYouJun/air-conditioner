@@ -1,4 +1,6 @@
-# 更新日志
+# 出厂记录
+
+> 门店出厂改款记录：每一版都经过制冷工程部质检——终身包心理降温，不含物理出风。
 
 这里记录用得到、看得见的变化。开发细节见 [GitHub 提交记录](https://github.com/YunYouJun/air-conditioner/commits/main)。
 

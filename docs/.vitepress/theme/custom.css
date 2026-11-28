@@ -1,0 +1,331 @@
+:root {
+  --ac-cool: #06b6d4;
+  --ac-heat: #f97316;
+}
+
+/* ------------------------------------------------------------------ *
+ * 首页整片天跟着体验机走：Layout.vue 把 heroAcState 写到 html[data-ac-tone]
+ * cold → 冰蓝高光；hot → 暖橘晚霞；off → 降饱和、安静的灰蓝
+ * 注册成 <color> 后，渐变里的颜色也能平滑过渡 600ms。
+ * ------------------------------------------------------------------ */
+@property --ac-sky-glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --ac-sky-wash {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --ac-sky-horizon {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+:root[data-ac-tone='cold'] {
+  --ac-sky-glow: rgb(165 243 252 / 0.55);
+  --ac-sky-wash: rgb(186 230 253 / 0.28);
+  --ac-sky-horizon: rgb(224 242 254 / 0.35);
+}
+
+:root[data-ac-tone='hot'] {
+  --ac-sky-glow: rgb(253 186 116 / 0.6);
+  --ac-sky-wash: rgb(254 215 170 / 0.32);
+  --ac-sky-horizon: rgb(251 146 120 / 0.34);
+}
+
+:root[data-ac-tone='off'] {
+  --ac-sky-glow: rgb(226 232 240 / 0.2);
+  --ac-sky-wash: rgb(148 163 184 / 0.4);
+  --ac-sky-horizon: rgb(203 213 225 / 0.3);
+}
+
+.dark[data-ac-tone='cold'] {
+  --ac-sky-glow: rgb(34 211 238 / 0.2);
+  --ac-sky-wash: rgb(14 116 144 / 0.16);
+  --ac-sky-horizon: rgb(8 145 178 / 0.14);
+}
+
+.dark[data-ac-tone='hot'] {
+  --ac-sky-glow: rgb(251 146 60 / 0.22);
+  --ac-sky-wash: rgb(154 52 18 / 0.2);
+  --ac-sky-horizon: rgb(234 88 12 / 0.18);
+}
+
+.dark[data-ac-tone='off'] {
+  --ac-sky-glow: transparent;
+  --ac-sky-wash: rgb(30 41 59 / 0.45);
+  --ac-sky-horizon: rgb(51 65 85 / 0.2);
+}
+
+.ylf-home-sky ~ .VPHomeHero {
+  background:
+    radial-gradient(56% 52% at 78% 6%, var(--ac-sky-glow), transparent 72%),
+    linear-gradient(180deg, var(--ac-sky-wash), transparent 46%, var(--ac-sky-horizon) 72%, transparent 96%),
+    radial-gradient(48% 42% at 82% 0%, var(--ylf-home-sky-glow), transparent),
+    linear-gradient(180deg, var(--ylf-home-sky-top), var(--ylf-home-sky-horizon) 58%, var(--vp-c-bg));
+  transition:
+    --ac-sky-glow 600ms ease,
+    --ac-sky-wash 600ms ease,
+    --ac-sky-horizon 600ms ease;
+}
+
+/* ------------------------------------------------------------------ *
+ * Hero 构图
+ * ------------------------------------------------------------------ */
+.VPHomeHero .image-container {
+  width: 100%;
+  height: auto;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: none;
+}
+
+/* 展示墙整体压在飘动的云之上，靠自身投影产生景深 */
+.VPHomeHero .container .image {
+  position: relative;
+  z-index: 2;
+}
+
+@media (min-width: 960px) {
+  .VPHomeHero .container .image {
+    flex: 0 1 420px;
+    max-width: 46%;
+  }
+}
+
+/* 窄屏：先标题和按钮，再看体验机；去掉 VitePress 为圆形 logo 准备的负外边距 */
+@media (max-width: 959px) {
+  .VPHomeHero .container .image {
+    order: 2;
+    margin: 32px 0 0;
+  }
+
+  .VPHomeHero .image-container {
+    min-height: 0;
+  }
+}
+
+.ac-hero-fallback {
+  width: min(100%, 400px);
+  min-height: 480px;
+  margin: 0 auto;
+  border-radius: 20px;
+  border: 1px solid var(--vp-c-divider);
+  background: color-mix(in srgb, var(--ylf-c-panel, var(--vp-c-bg-elv)) 80%, transparent);
+}
+
+/* ------------------------------------------------------------------ *
+ * 按钮：遥控器按键式手感，文字垂直居中
+ * VitePress 的 scoped 规则是 `.VPButton[data-v]`（display: inline-block; line-height: 38px），
+ * 这里用更高优先级的选择器覆盖。
+ * ------------------------------------------------------------------ */
+.VPHomeHero .actions {
+  gap: 12px;
+}
+
+.VPContent .VPButton.VPButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  vertical-align: middle;
+  line-height: 1;
+  font-weight: 600;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.VPContent .VPButton.VPButton.medium {
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.VPContent .VPButton.VPButton.big {
+  height: 48px;
+  padding: 0 26px;
+  border-radius: 999px;
+  line-height: 1;
+}
+
+.VPContent .VPButton.VPButton.brand {
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--vp-c-brand-1) 62%, #0b1220),
+    0 8px 18px color-mix(in srgb, var(--vp-c-brand-1) 28%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.VPContent .VPButton.VPButton.brand:hover,
+.VPContent .VPButton.VPButton.brand:focus-visible {
+  transform: translateY(-1px);
+  background: var(--vp-button-brand-hover-bg, var(--vp-c-brand-2));
+  color: var(--vp-button-brand-text, #fff);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--vp-c-brand-1) 62%, #0b1220),
+    0 12px 22px color-mix(in srgb, var(--vp-c-brand-1) 32%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.VPContent .VPButton.VPButton.brand:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 0 0 color-mix(in srgb, var(--vp-c-brand-1) 62%, #0b1220),
+    0 2px 6px color-mix(in srgb, var(--vp-c-brand-1) 22%, transparent),
+    inset 0 1px 2px rgba(0, 0, 0, 0.16);
+  transition-duration: 60ms;
+}
+
+.VPContent .VPButton.VPButton.alt {
+  background: var(--ylf-c-surface, var(--vp-c-bg-elv));
+  border-color: var(--vp-c-border);
+  box-shadow:
+    0 2px 0 color-mix(in srgb, var(--vp-c-border) 90%, transparent),
+    0 4px 10px rgba(15, 23, 42, 0.06);
+}
+
+.VPContent .VPButton.VPButton.alt:hover {
+  transform: translateY(-1px);
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--vp-c-brand-1) 30%, var(--vp-c-border)),
+    0 8px 16px color-mix(in srgb, var(--vp-c-brand-1) 14%, transparent);
+}
+
+.VPContent .VPButton.VPButton.alt:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 0 0 transparent,
+    0 1px 3px rgba(15, 23, 42, 0.08);
+  transition-duration: 60ms;
+}
+
+.VPContent .VPButton.VPButton:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 3px;
+}
+
+/* 站外链接：提前告诉用户会跳出站点 */
+.VPContent .VPButton.VPButton[target='_blank']::after {
+  content: '↗';
+  content: '↗' / '';
+  font-size: 0.92em;
+  opacity: 0.72;
+  transform: translateY(-0.04em);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ylf-home-sky ~ .VPHomeHero {
+    transition: none;
+  }
+
+  .VPContent .VPButton.VPButton {
+    transition: none;
+  }
+
+  .VPContent .VPButton.VPButton.brand:hover,
+  .VPContent .VPButton.VPButton.alt:hover,
+  .VPContent .VPButton.VPButton.brand:active,
+  .VPContent .VPButton.VPButton.alt:active {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * 服务项目牌：01–04 编号 + 线性图标 + 顶部冷色细条
+ * ------------------------------------------------------------------ */
+.VPHome .VPFeatures .items {
+  counter-reset: ac-feature;
+}
+
+.VPHome .VPFeatures .item {
+  counter-increment: ac-feature;
+}
+
+.VPHome .VPFeature {
+  position: relative;
+  overflow: hidden;
+}
+
+.VPHome .VPFeature::before {
+  position: absolute;
+  top: 0;
+  left: 24px;
+  width: 44px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, var(--ac-cool), color-mix(in srgb, var(--ac-cool) 30%, #60a5fa));
+  content: '';
+  transition: width 240ms ease;
+}
+
+.VPHome .VPFeature:hover::before {
+  width: 72px;
+}
+
+.VPHome .VPFeature .box::after {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-3);
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  content: counter(ac-feature, decimal-leading-zero);
+}
+
+.VPHome .VPFeature .icon {
+  color: #0891b2;
+  background: color-mix(in srgb, var(--ac-cool) 10%, var(--vp-c-bg));
+  border-color: color-mix(in srgb, var(--ac-cool) 28%, var(--vp-c-divider));
+}
+
+.dark .VPHome .VPFeature .icon {
+  color: #67e8f9;
+}
+
+/* 去掉 features 与第一个 h2 之间的双分隔线，收紧页脚前留白 */
+.VPHome .vp-doc h2:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.VPContent .VPHome {
+  margin-bottom: 48px;
+}
+
+@media (min-width: 768px) {
+  .VPContent .VPHome {
+    margin-bottom: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .VPHome .VPFeature::before {
+    transition: none;
+  }
+}

@@ -1,4 +1,6 @@
-# Vue
+# Vue 3 挂壁机
+
+> 门店推荐机型：**Vue 3 挂壁机**——一行标签就能挂进你的 Vue / Nuxt / VitePress 页面，自带遥控器与冷暖音效。
 
 `@yunlefun-home/air-conditioner` 基于 [`@yunlefun-home/air-conditioner-core`](/api/) 提供一套开箱即用的 Vue 3 组件：白色机身、能效标签、数码管温度显示、风特效、遥控器与音效，并自动适配亮 / 暗模式。
 

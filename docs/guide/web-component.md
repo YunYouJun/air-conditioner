@@ -1,4 +1,6 @@
-# Web Component
+# Web Component 通用件
+
+> 通用装机配件：**原生 Web Component**——不挑墙面也不挑框架，只要能跑浏览器 DOM 就能直接挂上墙。
 
 Web Component 不依赖 React 或 Vue，适合普通网页、CMS 页面或跨框架嵌入。
 
@@ -45,6 +47,7 @@ mountAirConditioner('#ac', {
 | `showEnergyLabel` | `true` | 是否显示能效标签 |
 | `title` | — | Logo 的替代文字 / 链接标题 |
 | `placement` | `inline` | 行内布局，或 `top-left` / `top-right` 悬浮在页面角落 |
+| `locale` | `zh` | 界面语言：`zh` / `en`（遥控器按钮、LCD 与读屏文案），也可写 `locale` HTML 属性；`labels` 可逐字段覆盖 |
 
 > 由于 Shadow DOM 内声明的 `@font-face` 不生效，组件会在 `document.head` 注入一次数码管字体。
 >

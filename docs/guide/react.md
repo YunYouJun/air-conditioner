@@ -1,7 +1,11 @@
-# React
+# React 旗舰机
+
+> 门店旗舰机型：**React 旗舰机**——样板房 [ac.yunyoujun.cn](https://ac.yunyoujun.cn) 同款，支持 600 × 200 长款机身与 3D 展示。
 
 ::: warning 尚未发布到 npm
 `@air-conditioner/react` 目前只在本仓库（pnpm workspace）里使用，网站 ac.yunyoujun.cn 就是用它做的，下面的 `pnpm add` 暂时还装不到。想在其他 React 项目里用，可以先用 [Web Component](/guide/web-component) 嵌入（同样还在仓库内），或使用已发布的 [Vue 组件](/guide/vue)。
+
+想要标准成品机，用 Web Component 即可；想要自定义甚至让 AI 生成皮肤，可以直接用 `core` 的 `createAirConditionerHeadless` 配合 `useSyncExternalStore` 自己画外壳，不必等带样式的 React 包发布，见 [AI 定制皮肤](/guide/ai-skin)。
 :::
 
 安装 React 适配包：

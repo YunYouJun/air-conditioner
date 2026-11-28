@@ -1,4 +1,6 @@
-# API
+# 核心参数与 API
+
+> 门店技术说明书：制冷 / 制热规则、能效标识、3D 部件坐标与出风粒子参数全都在这本手册里。
 
 API 文档入口已预留。等 `@yunlefun-home/air-conditioner-core`、React、Vue 和 Web Component 的接口稳定后，可以接入 TypeDoc 自动生成。
 
