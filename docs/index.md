@@ -25,7 +25,7 @@ features:
     details: 状态机、16–31°C 调温、扫风、冷雾与冷凝水规则集中在 @yunlefun-home/air-conditioner-core，React / Vue / Widget 一致呈现。
   - icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'
     title: 桌面原生 · CuteAC
-    details: SwiftUI + SceneKit 打造的 macOS 菜单栏与 3D 桌面挂件，可读取 Mac 实时温度与风扇转速，常驻近乎零功耗。
+    details: SwiftUI + SceneKit 打造的 macOS 菜单栏与桌面 3D 挂件，支持挂机 / 立式柜机切换，可读取 Mac 实时温度与风扇转速，常驻近乎零功耗。
   - icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>'
     title: 云家居联动 · Yun Home
     details: 共用核心状态与 CuteACKit 接入云之彼端的家园，支持 3D 全屋摆放与 Home Assistant 真实空调控制。
@@ -36,6 +36,8 @@ import StorePriceBoard from './.vitepress/components/StorePriceBoard.vue'
 </script>
 
 ## 门店机型价目表
+
+全店覆盖标准/长款壁挂机、角落悬浮挂件、3D 挂机与立式柜机、云家居联动设备以及 AI 自由换皮方案：
 
 <StorePriceBoard />
 

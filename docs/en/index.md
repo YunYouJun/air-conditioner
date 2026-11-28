@@ -25,7 +25,7 @@ features:
     details: State machine, 16–31°C range, swing louvers, mist, and condensation rules live in @yunlefun-home/air-conditioner-core so React, Vue, and Widget stay in sync.
   - icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'
     title: Native Desktop · CuteAC
-    details: Built with SwiftUI and SceneKit for your macOS menu bar and desktop. Reads live Mac thermal and fan telemetry while idling near 0% CPU.
+    details: Built with SwiftUI and SceneKit for your macOS menu bar and desktop. Switch between 3D wall and tower units while reading live Mac thermal and fan telemetry at ~0% idle CPU.
   - icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>'
     title: Connected Home · Yun Home
     details: Shares core state and CuteACKit with YunLeFun Home for 3D room placement and real Home Assistant climate control.
@@ -36,6 +36,8 @@ import StorePriceBoard from '../.vitepress/components/StorePriceBoard.vue'
 </script>
 
 ## Model Lineup & Price Tags
+
+Available across standard & wide wall units, corner floating widgets, 3D wall & tower models, Yun Home devices, and AI custom skins:
 
 <StorePriceBoard />
 

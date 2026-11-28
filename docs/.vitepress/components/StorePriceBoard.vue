@@ -21,16 +21,16 @@ const cards = computed<PriceCard[]>(() => isEn.value
   ? [
       { name: 'Floating Wall Widget', artifact: '@yunlefun-home/air-conditioner-widget', scenario: 'Blogs, static sites, any corner of a webpage', note: 'Placebo cooling', cta: 'Book an install', link: '/en/guide/floating-widget', badge: 'Staff pick' },
       { name: 'Vue 3 Wall Unit', artifact: '@yunlefun-home/air-conditioner', scenario: 'Vue 3 / VitePress / Nuxt apps', note: 'Placebo cooling', cta: 'Install guide', link: '/en/guide/vue' },
-      { name: 'React Flagship', artifact: '@air-conditioner/react', scenario: 'Workspace apps, wide casing & 3D mode', note: 'Placebo cooling', cta: 'Install guide', link: '/en/guide/react' },
-      { name: 'macOS Desktop Unit', artifact: 'CuteAC.app', scenario: 'Menu bar popover & transparent desktop widget', note: '~0% idle CPU', cta: 'Install guide', link: '/en/guide/macos' },
+      { name: 'React Flagship', artifact: '@air-conditioner/react', scenario: 'Workspace apps, wide casing & 3D wall / tower units', note: 'Placebo cooling', cta: 'Install guide', link: '/en/guide/react' },
+      { name: 'macOS Desktop Unit', artifact: 'CuteAC.app', scenario: 'Menu bar & desktop widget with one-click 3D wall / tower switch', note: '~0% idle CPU', cta: 'Install guide', link: '/en/guide/macos' },
       { name: 'Yun Home Plugin', artifact: 'air-conditioner.yunplugin', scenario: '3D rooms & Home Assistant real-AC binding', note: 'Connected Home', cta: 'See the integration', link: '/en/guide/yun-home' },
       { name: 'AI Custom Skin', artifact: '@yunlefun-home/air-conditioner-core + SKILL.md', scenario: 'Headless core + official skill: let AI design any shell', note: 'AI Skin Ready', cta: 'Open the couture lab', link: '/en/guide/ai-skin' },
     ]
   : [
       { name: '悬浮挂壁挂件', artifact: '@yunlefun-home/air-conditioner-widget', scenario: '博客、静态站、任意网页角落挂载', note: '心理降温', cta: '预约上门', link: '/guide/floating-widget', badge: '店长推荐' },
       { name: 'Vue 3 挂壁机', artifact: '@yunlefun-home/air-conditioner', scenario: 'Vue 3 / VitePress / Nuxt 项目', note: '心理降温', cta: '看装机指南', link: '/guide/vue' },
-      { name: 'React 旗舰机', artifact: '@air-conditioner/react', scenario: '仓库内联开发，支持长款机身与 3D', note: '心理降温', cta: '看装机指南', link: '/guide/react' },
-      { name: 'macOS 桌面 3D 机', artifact: 'CuteAC.app', scenario: '常驻菜单栏与桌面透明挂件', note: '待机≈0% CPU', cta: '看装机指南', link: '/guide/macos' },
+      { name: 'React 旗舰机', artifact: '@air-conditioner/react', scenario: '仓库内联开发，支持长款机身与 3D 挂机 / 立式柜机', note: '心理降温', cta: '看装机指南', link: '/guide/react' },
+      { name: 'macOS 桌面 3D 机', artifact: 'CuteAC.app', scenario: '菜单栏与桌面透明挂件，一键切换 3D 挂机 / 柜机', note: '待机≈0% CPU', cta: '看装机指南', link: '/guide/macos' },
       { name: '云家居设备插件', artifact: 'air-conditioner.yunplugin', scenario: '全屋 3D 摆放与 Home Assistant 绑定', note: '接入云家居', cta: '看联动方案', link: '/guide/yun-home' },
       { name: 'AI 高定机芯', artifact: '@yunlefun-home/air-conditioner-core + SKILL.md', scenario: '无头机芯 + 官方 Skill，外壳让 AI 随便设计', note: 'AI 自由换皮', cta: '进高定工坊', link: '/guide/ai-skin' },
     ])

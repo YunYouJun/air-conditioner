@@ -1,6 +1,6 @@
 # React Flagship
 
-> Workshop flagship: **React Flagship Model**—powering [ac.yunyoujun.cn](https://ac.yunyoujun.cn), complete with 600 × 200 wide casing and 3D mode.
+> Workshop flagship: **React Flagship Model**—powering [ac.yunyoujun.cn](https://ac.yunyoujun.cn), complete with 600 × 200 wide casing plus 3D wall and tower modes.
 
 ::: warning Not Yet Published to npm
 `@air-conditioner/react` currently lives inside this monorepo (`pnpm workspace`) and powers `ac.yunyoujun.cn`. For external React apps, use the [Web Component](/en/guide/web-component) or the published [Vue component](/en/guide/vue).

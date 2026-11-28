@@ -25,7 +25,8 @@ Air Conditioner
 | --- | --- | --- |
 | 裸机 | main | [ac.yunyoujun.cn](https://ac.yunyoujun.cn) |
 | 备用机 | main | [ac.yyj.moe](https://ac.yyj.moe) |
-| 文档站 | docs | [docs.ac.yunyoujun.cn](https://docs.ac.yunyoujun.cn) |
+| 文档站 | docs | [docs.ac.yunyoujun.cn](https://docs.ac.yunyoujun.cn)（[English](https://docs.ac.yunyoujun.cn/en/)） |
+| 云家居 | 全屋 3D | [home.yunle.fun](https://home.yunle.fun) |
 | 样板房 | 空调房 | [https://www.yunyoujun.cn/air-conditioner-room/](https://www.yunyoujun.cn/air-conditioner-room/) |
 
 ## Features
@@ -42,6 +43,17 @@ Air Conditioner
 ### 劣势
 
 - 💨 没有风
+
+## 机型与生态
+
+| 机型 | 形态与说明 | 文档 |
+| --- | --- | --- |
+| 悬浮挂壁挂件 | `@yunlefun-home/air-conditioner-widget`，`<script>` / Web Component / npm，挂在网页右上或左上角 | [安装与工单生成](https://docs.ac.yunyoujun.cn/guide/floating-widget) |
+| Vue 3 挂壁机 | `@yunlefun-home/air-conditioner`，支持标准挂机与 `Props` 定制 | [Vue 指南](https://docs.ac.yunyoujun.cn/guide/vue) |
+| React 旗舰机 | 仓库内 `packages/react`，支持标准/600×200 长款机身与 3D 挂机 / 立式柜机；外部 React 推荐直接使用 Widget 或无头 Core | [React 指南](https://docs.ac.yunyoujun.cn/guide/react) |
+| macOS 桌面 3D 机 | `CuteAC.app`，菜单栏与桌面透明挂件，一键切换 3D 挂机 / 立式柜机并读取 Mac 室温与风扇转速 | [macOS 指南](https://docs.ac.yunyoujun.cn/guide/macos) |
+| 云家居设备插件 | `air-conditioner.yunplugin` + `CuteACKit`，接入 [云之彼端的家园](https://home.yunle.fun) 实现全屋 3D 摆放与 Home Assistant 联动 | [Yun Home 指南](https://docs.ac.yunyoujun.cn/guide/yun-home) |
+| AI 高定皮肤与无头机芯 | `@yunlefun-home/air-conditioner-core` 无头原语 + 官方 Agent Skill，自由定制任意外壳皮肤 | [AI 换皮指南](https://docs.ac.yunyoujun.cn/guide/ai-skin) |
 
 ## 安装
 
@@ -76,7 +88,9 @@ const widget = mountAirConditioner(document.body, {
 
 机身固定在右上角，遥控器在右下角点击展开；支持触屏、键盘和 `Esc` 收起。改为 `data-placement="top-left"` 可安装在左侧，加上 `data-audio="true"` 可启用音效。字体与音频随脚本加载，无需 npm 包。
 
-[安装演示与复制代码](https://yunyoujun.github.io/air-conditioner/widget/)提供固定版本的 jsDelivr 安装代码；自托管和 SPA 接入见[完整安装说明](docs/guide/floating-widget.md)。
+> 注：英文界面支持（`locale: 'en'` / `data-locale="en"`）与 Shadow DOM `::part()` 皮肤定制接口已在 `main` 分支实现，可从源码构建使用，并将于 `v0.4.4` 后的下个版本发布到 npm 与 jsDelivr。
+
+[安装演示与工单生成器](https://docs.ac.yunyoujun.cn/guide/floating-widget)提供可交互装机代码生成与固定版本的 jsDelivr 安装代码；自托管和 SPA 接入见[完整安装说明](docs/guide/floating-widget.md)。
 
 ### iframe
 
@@ -91,6 +105,21 @@ const widget = mountAirConditioner(document.body, {
 ### 上门服务
 
 - Hugo: <https://github.com/kuole-o/Hugo-air-conditioner>
+
+## AI 定制皮肤（Agent Skill）
+
+仓库内置官方 Agent Skill（[`skills/air-conditioner-skin/SKILL.md`](skills/air-conditioner-skin/SKILL.md)），可让编码 Agent 按你的网站风格生成定制空调皮肤：
+
+```bash
+npx skills add YunYouJun/air-conditioner
+```
+
+提供两档换皮方式：
+
+- **Tier 1（轻量换皮）**：直接给 `@yunlefun-home/air-conditioner-widget` 注入 `--acw-*` CSS 变量与 `::part()` 样式。
+- **Tier 2（无头高定外壳）**：使用 `@yunlefun-home/air-conditioner-core` 导出的 `createAirConditionerHeadless` 与 `getAcRootAttrs`、`getAcButtonAttrs` 等 Prop Getters，在 React（`useSyncExternalStore`）、Vue 或原生 JS 中手绘或让 AI 生成复古窗机、赛博霓虹、8-bit 像素风等任意外壳，自动保留 16–31°C、制冷/制热/静音音效、扫风与可访问性状态。
+
+> Tier 1 `::part()` 与 Tier 2 `createAirConditionerHeadless` 已在 `main` 分支就绪，将在 `v0.4.4` 后的下个 npm 版本正式发布；详细示例见 [AI 定制皮肤指南](https://docs.ac.yunyoujun.cn/guide/ai-skin)。
 
 ## 自行部署
 
@@ -113,9 +142,9 @@ const widget = mountAirConditioner(document.body, {
 
 ## 文档
 
-说明书位于 [`docs`](./docs)，使用 VitePress 与 `vitepress-theme-yunlefun`。本地运行 `pnpm docs:dev`，独立构建运行 `pnpm docs:build`。
+中英双语说明书位于 [`docs`](./docs)，使用 VitePress 与 `vitepress-theme-yunlefun`。本地运行 `pnpm docs:dev`，独立构建运行 `pnpm docs:build`。
 
-已通过独立 Cloudflare Pages 项目部署上线：[docs.ac.yunyoujun.cn](https://docs.ac.yunyoujun.cn)；配置细节见 [文档部署说明](./docs/DEPLOYMENT.md)。主站部署保持不变。
+已通过独立 Cloudflare Pages 项目部署上线：[中文文档](https://docs.ac.yunyoujun.cn) · [English Docs](https://docs.ac.yunyoujun.cn/en/)；配置细节见 [文档部署说明](./docs/DEPLOYMENT.md)。主站部署保持不变。
 
 ## Dev
 
