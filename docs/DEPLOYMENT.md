@@ -1,6 +1,6 @@
 # 独立文档部署：Cloudflare Pages
 
-独立文档站已部署至 [docs.ac.yunyoujun.cn](https://docs.ac.yunyoujun.cn)。文档保留在本仓库，独立于 React 主站构建；主站的 Vercel、GitHub Pages 与已有 Cloudflare Pages 项目保持不变。
+独立文档站已部署至 [docs.ac.yunyoujun.cn](https://docs.ac.yunyoujun.cn)。文档保留在本仓库，独立于 React 主站构建。React 主站由 Cloudflare Pages 部署，也发布到 [GitHub Pages](https://yunyoujun.github.io/air-conditioner/)。
 
 ## Pages Git 集成设置（已部署）
 

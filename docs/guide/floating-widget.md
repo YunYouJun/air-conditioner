@@ -107,7 +107,7 @@ API 接入时用 `assetsBaseUrl: '/widget/assets'`、`logoUrl: '/widget/yun-logo
 
 也可以从源码运行 `pnpm -C packages/widget build:embed`。生成目录包含脚本、字体、音频、Logo 与许可证，不能只拷贝 JS。完整网站构建 `pnpm react:build` 会将其放入 `packages/react/dist/widget/`。
 
-跨站加载时，静态服务器需要为 `/widget/*` 返回 `Access-Control-Allow-Origin: *`，否则字体或 Web Audio 无法跨域读取。GitHub Pages 自带该响应头，仓库也配置了 Cloudflare Pages 与 Vercel 的响应头；其他托管服务请自行配置，或将整个目录放在博客同源。使用 CSP 的网站还需允许该来源的脚本、字体、图片、媒体和音频 fetch，以及组件的内联样式；代码会给页面注入字体样式和 Shadow DOM 样式。
+跨站加载时，静态服务器需要为 `/widget/*` 返回 `Access-Control-Allow-Origin: *`，否则字体或 Web Audio 无法跨域读取。GitHub Pages 自带该响应头，Cloudflare Pages 通过仓库中的 `_headers` 配置。其他托管服务请自行配置，或将整个目录放在博客同源。使用 CSP 的网站还需允许该来源的脚本、字体、图片、媒体和音频 fetch，以及组件的内联样式；代码会给页面注入字体样式和 Shadow DOM 样式。
 
 ## 装机师傅 Q&A
 

@@ -107,7 +107,7 @@ When using the JS API, replace `...cdnAssets` with `assetsBaseUrl: '/widget/asse
 
 You can also build the directory from source with `pnpm -C packages/widget build:embed`. The folder contains scripts, fonts, audio, logo, and license—never copy only the JS file. A full `pnpm react:build` copies it into `packages/react/dist/widget/`.
 
-When serving `/widget/*` across origins, configure `Access-Control-Allow-Origin: *` so fonts and Web Audio fetches succeed (GitHub Pages, Cloudflare Pages, and Vercel configs in this repo already include it). Sites using a Content Security Policy must allow scripts, fonts, images, media/audio fetch from that origin, as well as inline styles injected into the document head and Shadow DOM.
+When serving `/widget/*` across origins, configure `Access-Control-Allow-Origin: *` so fonts and Web Audio fetches succeed. GitHub Pages sends this header by default, and Cloudflare Pages uses the repository's `_headers` file. Sites using a Content Security Policy must allow scripts, fonts, images, media/audio fetch from that origin, as well as inline styles injected into the document head and Shadow DOM.
 
 ## Technician Q&A
 

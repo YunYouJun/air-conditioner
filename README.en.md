@@ -119,9 +119,9 @@ Two customization tiers are supported:
 
 ## Deploy It Yourself
 
-### Vercel
+### Static Hosting
 
-Import the repository with the default Root Directory. [`vercel.json`](vercel.json) sets the site build command to `pnpm run react:build`, the output directory to `packages/react/dist`, and an SPA fallback for pages such as `/rc`. The root `pnpm build` command builds component libraries and is not the site build command.
+Run `pnpm run react:build` from the repository root and publish `packages/react/dist`. If your host requires an explicit SPA fallback, serve `/index.html` for client-side routes such as `/rc`.
 
 ### Docker
 

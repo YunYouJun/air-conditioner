@@ -123,9 +123,9 @@ npx skills add YunYouJun/air-conditioner
 
 ## 自行部署
 
-### Vercel
+### 静态托管
 
-从仓库根目录导入项目（Root Directory 保持默认）。[`vercel.json`](vercel.json) 指定网站构建命令 `pnpm run react:build`、输出目录 `packages/react/dist`，并为 `/rc` 等页面提供 SPA 回退。根目录的 `pnpm build` 用于构建组件库，不能作为网站部署命令。
+在仓库根目录运行 `pnpm run react:build`，发布 `packages/react/dist`。如果托管服务需要显式配置 SPA 回退，请将 `/rc` 等客户端路由回退到 `/index.html`。
 
 ### Docker
 
