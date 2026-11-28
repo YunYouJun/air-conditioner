@@ -170,8 +170,8 @@ final class ACSceneController {
       cameraNode.position = SCNVector3(0.55, -0.45, 3.0)
       cameraNode.look(at: SCNVector3(0, -0.02, 0))
     case .tower:
-      // Standing in front and a little to the right, eyes near the display.
-      cameraNode.position = SCNVector3(1.3, 0.35, 4.9)
+      // Leave room above the grille and below the base when orbiting.
+      cameraNode.position = SCNVector3(1.55, 0.43, 5.9)
       cameraNode.look(at: SCNVector3(0, -0.02, 0))
     }
   }

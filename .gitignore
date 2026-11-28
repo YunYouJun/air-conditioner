@@ -55,3 +55,4 @@ __pycache__/
 # WeChat Mini Program (weapp-vite)
 .weapp-vite
 apps/weapp/project.private.config.json
+.claude/

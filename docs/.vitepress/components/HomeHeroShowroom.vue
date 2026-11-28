@@ -6,10 +6,65 @@ import { heroAcState, registerHeroAcController } from '../theme/heroAcState'
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
 
+const wallEl = ref<HTMLElement>()
 const container = ref<HTMLElement>()
 const failed = ref(false)
+const remoteEntering = ref(false)
+const remoteNudging = ref(false)
+const tagGusting = ref(false)
 let widget: HTMLElement | undefined
 let disposed = false
+let enterTimer: ReturnType<typeof setTimeout> | undefined
+let nudgeTimer: ReturnType<typeof setTimeout> | undefined
+let gustTimer: ReturnType<typeof setTimeout> | undefined
+let rafId = 0
+let pendingClientX = 0
+let pendingClientY = 0
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function setParallaxVars(tx: number, ty: number, rot: number, rx: number, ry: number) {
+  const el = wallEl.value
+  if (!el)
+    return
+  el.style.setProperty('--remote-tx', `${tx.toFixed(2)}px`)
+  el.style.setProperty('--remote-ty', `${ty.toFixed(2)}px`)
+  el.style.setProperty('--remote-rot', `${rot.toFixed(2)}deg`)
+  el.style.setProperty('--remote-rx', `${rx.toFixed(2)}deg`)
+  el.style.setProperty('--remote-ry', `${ry.toFixed(2)}deg`)
+}
+
+function applyParallax() {
+  rafId = 0
+  const el = wallEl.value
+  if (disposed || !el)
+    return
+  const rect = el.getBoundingClientRect()
+  if (rect.width <= 0 || rect.height <= 0)
+    return
+  const nx = Math.max(-1, Math.min(1, ((pendingClientX - rect.left) / rect.width) * 2 - 1))
+  const ny = Math.max(-1, Math.min(1, ((pendingClientY - rect.top) / rect.height) * 2 - 1))
+  setParallaxVars(nx * 5, ny * 4, nx * 3.2, -ny * 4.5, nx * 5.0)
+}
+
+function onWallPointerMove(event: PointerEvent) {
+  if (disposed || !wallEl.value || event.pointerType === 'touch' || prefersReducedMotion())
+    return
+  pendingClientX = event.clientX
+  pendingClientY = event.clientY
+  if (!rafId)
+    rafId = requestAnimationFrame(applyParallax)
+}
+
+function onWallPointerLeave() {
+  if (rafId) {
+    cancelAnimationFrame(rafId)
+    rafId = 0
+  }
+  setParallaxVars(0, 0, 0, 0, 0)
+}
 
 function syncFromState(state: { status?: boolean, mode?: string, temperature?: number } | undefined) {
   if (!state)
@@ -25,6 +80,22 @@ function syncFromState(state: { status?: boolean, mode?: string, temperature?: n
 function handleAcChange(event: Event) {
   const custom = event as CustomEvent<{ state?: { status?: boolean, mode?: string, temperature?: number } }>
   syncFromState(custom.detail?.state)
+  if (prefersReducedMotion())
+    return
+  if (nudgeTimer)
+    clearTimeout(nudgeTimer)
+  remoteNudging.value = true
+  nudgeTimer = setTimeout(() => {
+    remoteNudging.value = false
+  }, 180)
+  if (heroAcState.status) {
+    if (gustTimer)
+      clearTimeout(gustTimer)
+    tagGusting.value = true
+    gustTimer = setTimeout(() => {
+      tagGusting.value = false
+    }, 900)
+  }
 }
 
 const wallTone = computed(() => {
@@ -75,6 +146,12 @@ onMounted(async () => {
         swing: true,
       },
     })
+    if (!prefersReducedMotion()) {
+      remoteEntering.value = true
+      enterTimer = setTimeout(() => {
+        remoteEntering.value = false
+      }, 760)
+    }
     widget.addEventListener('ac-change', handleAcChange)
     registerHeroAcController({
       stepTemperature(delta) {
@@ -103,6 +180,16 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   disposed = true
+  if (rafId) {
+    cancelAnimationFrame(rafId)
+    rafId = 0
+  }
+  if (enterTimer)
+    clearTimeout(enterTimer)
+  if (nudgeTimer)
+    clearTimeout(nudgeTimer)
+  if (gustTimer)
+    clearTimeout(gustTimer)
   registerHeroAcController(undefined)
   widget?.removeEventListener('ac-change', handleAcChange)
   widget?.remove()
@@ -113,9 +200,17 @@ onBeforeUnmount(() => {
 
 <template>
   <section
+    ref="wallEl"
     class="showroom-wall"
+    :class="{
+      'is-remote-entering': remoteEntering,
+      'is-remote-nudging': remoteNudging,
+      'is-tag-gusting': tagGusting,
+    }"
     :data-tone="wallTone"
     :aria-label="isEn ? 'Interactive showroom air conditioner' : '门店体验机交互展示'"
+    @pointermove="onWallPointerMove"
+    @pointerleave="onWallPointerLeave"
   >
     <div class="showroom-spot" aria-hidden="true" />
     <div class="showroom-glow" aria-hidden="true" />
@@ -178,7 +273,7 @@ onBeforeUnmount(() => {
     0 1px 0 rgba(255, 255, 255, 0.7) inset,
     0 2px 4px rgba(15, 23, 42, 0.06),
     0 28px 56px -28px rgba(15, 23, 42, 0.42);
-  overflow: hidden;
+  overflow: clip;
   text-align: left;
 }
 
@@ -385,12 +480,51 @@ onBeforeUnmount(() => {
 
 .showroom-mount :deep(hero-air-conditioner::part(remote)) {
   margin: -70px 14px -74px 0;
-  transform: scale(0.82) rotate(-6deg);
+  transform:
+    translate3d(var(--remote-tx, 0px), var(--remote-ty, 0px), 0)
+    perspective(900px)
+    rotateX(var(--remote-rx, 0deg))
+    rotateY(var(--remote-ry, 0deg))
+    rotate(calc(-6deg + var(--remote-rot, 0deg)))
+    scale(0.82);
   transform-origin: 70% 0;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease;
+  will-change: transform;
   box-shadow:
     0 2px 6px rgba(15, 23, 42, 0.08),
     0 18px 28px -10px rgba(15, 23, 42, 0.35),
     0 36px 48px -24px rgba(15, 23, 42, 0.4);
+}
+
+.showroom-wall.is-remote-entering .showroom-mount :deep(hero-air-conditioner::part(remote)) {
+  animation: ac-remote-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.showroom-wall.is-remote-nudging .showroom-mount :deep(hero-air-conditioner::part(remote)) {
+  transform:
+    translate3d(var(--remote-tx, 0px), calc(var(--remote-ty, 0px) + 2.5px), 0)
+    perspective(900px)
+    rotateX(var(--remote-rx, 0deg))
+    rotateY(var(--remote-ry, 0deg))
+    rotate(calc(-5.2deg + var(--remote-rot, 0deg)))
+    scale(0.812);
+}
+
+@keyframes ac-remote-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(54px, 68px, 0) rotate(-16deg) scale(0.74);
+  }
+  68% {
+    opacity: 1;
+    transform: translate3d(-4px, -5px, 0) rotate(-4.5deg) scale(0.835);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(-6deg) scale(0.82);
+  }
 }
 
 .dark .showroom-mount :deep(hero-air-conditioner::part(unit)),
@@ -434,6 +568,36 @@ onBeforeUnmount(() => {
   line-height: 1;
   transform: rotate(-4deg);
   transform-origin: 14px 50%;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.showroom-wall:not([data-tone='off']) .showroom-tag {
+  animation: ac-tag-breeze 4.2s ease-in-out infinite;
+}
+
+.showroom-wall.is-tag-gusting .showroom-tag,
+.showroom-tag:hover {
+  animation: ac-tag-gust 1.1s ease-in-out infinite;
+}
+
+@keyframes ac-tag-breeze {
+  0%,
+  100% {
+    transform: rotate(-4.6deg);
+  }
+  50% {
+    transform: rotate(-2.2deg);
+  }
+}
+
+@keyframes ac-tag-gust {
+  0%,
+  100% {
+    transform: rotate(-6.5deg);
+  }
+  50% {
+    transform: rotate(-1.5deg);
+  }
 }
 
 .showroom-tag::before {
@@ -583,8 +747,11 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .showroom-glow,
-  .showroom-chip {
-    transition: none;
+  .showroom-chip,
+  .showroom-tag,
+  .showroom-mount :deep(hero-air-conditioner::part(remote)) {
+    animation: none !important;
+    transition: none !important;
   }
 }
 </style>

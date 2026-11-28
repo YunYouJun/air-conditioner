@@ -123,6 +123,7 @@ struct DesktopPetView: View {
     let size = DesktopPetPanel.size(for: settings.form)
     ACSceneView(controller: sceneController, state: store.state, room: store.sceneRoom(thermal.reading), form: settings.form,
                 isActive: true, interactive: false)
+      .id(settings.form)
       .frame(width: size.width, height: size.height)
       .overlay(alignment: .bottom) {
         if store.isReal {

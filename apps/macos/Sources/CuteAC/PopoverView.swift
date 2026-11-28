@@ -23,6 +23,8 @@ struct PopoverView: View {
     VStack(spacing: 14) {
       devicePicker
       ACSceneView(controller: sceneController, state: state, room: store.sceneRoom(room), form: settings.form, isActive: visibility.isVisible)
+        // SceneKit's interactive orbit camera belongs to the current form.
+        .id(settings.form)
         .frame(height: settings.form == .wall ? 190 : 320)
         .background(
           RoundedRectangle(cornerRadius: 18, style: .continuous)

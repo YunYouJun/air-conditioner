@@ -119,7 +119,8 @@ struct ACSceneView: NSViewRepresentable {
   var interactive = true
 
   func makeNSView(context: Context) -> ACSceneContainerView {
-    ACSceneContainerView(controller: controller, interactive: interactive)
+    controller.setForm(form)
+    return ACSceneContainerView(controller: controller, interactive: interactive)
   }
 
   func updateNSView(_ view: ACSceneContainerView, context: Context) {

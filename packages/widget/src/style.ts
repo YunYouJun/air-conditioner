@@ -1033,6 +1033,7 @@ export const widgetStyleText = `:host {
   color: var(--acw-remote-icon);
   cursor: pointer;
   position: relative;
+  outline: none;
   -webkit-tap-highlight-color: transparent;
   /* 松开：带一点回弹 */
   transition:
@@ -1069,9 +1070,9 @@ export const widgetStyleText = `:host {
   transition-duration: var(--acw-motion-duration-instant);
 }
 
+.acw-button:focus,
 .acw-button:focus-visible {
-  outline: 2px solid #1976d2;
-  outline-offset: 3px;
+  outline: none;
 }
 
 /* 电源键：唯一的彩色按键，开机后填满 */
