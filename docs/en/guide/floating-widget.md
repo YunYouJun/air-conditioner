@@ -76,7 +76,7 @@ Paste this once into your site's global `<head>` or footer:
 ```html
 <script
   defer
-  src="https://cdn.jsdelivr.net/npm/@yunlefun-home/air-conditioner-widget@0.4.3/dist/embed/embed.js"
+  src="https://cdn.jsdelivr.net/npm/@yunlefun-home/air-conditioner-widget@0.4.4/dist/embed/embed.js"
   data-placement="top-right"
 ></script>
 ```
@@ -88,7 +88,7 @@ Both the unit and remote mount directly onto `document.body`. Fonts, logo, and a
 | `data-placement` | `top-right` | Set to `top-left` to mount on the left corner |
 | `data-audio` | `false` | Set to `true` to enable sound effects after user interaction |
 | `data-storage-key` | `ac:embed` | Storage key for this site so separate blogs keep independent state |
-| `data-locale` | `zh` | Set to `en` for English remote labels, LCD, and screen-reader text. Ships with the next npm release / repo build; the pinned `@0.4.3` script does not support it yet |
+| `data-locale` | `zh` | Set to `en` for English remote labels, LCD, and screen-reader text. Ships with the next npm release / repo build; the pinned `@0.4.4` script does not support it yet |
 
 Re-running the script will not stack duplicate widgets. For SPA blogs, place the script in your global shell; if you need to tear it down between routes, call `document.querySelector('air-conditioner-embed')?.remove()`. Changing init attributes such as audio requires a full reload.
 

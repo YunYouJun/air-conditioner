@@ -8,7 +8,7 @@ type Placement = 'top-right' | 'top-left'
 type Audio = 'muted' | 'sound'
 type Locale = 'zh' | 'en'
 
-const CDN_VERSION = '0.4.3'
+const CDN_VERSION = '0.4.4'
 
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
@@ -36,7 +36,7 @@ const t = computed(() => isEn.value
       copied: 'Copied! Ready to paste',
       copyFailed: 'Copy failed—select the code manually',
       fees: 'Call-out $0 · High-altitude fee $0 · Lifetime placebo-cooling warranty',
-      localeNoteScript: 'requires the self-hosted /widget/embed.js built from source (the pinned 0.4.3 CDN script still shows Chinese labels until the next npm release).',
+      localeNoteScript: 'requires the self-hosted /widget/embed.js built from source (the pinned 0.4.4 CDN script still shows Chinese labels until the next npm release).',
       localeNoteNpm: 'requires @yunlefun-home/air-conditioner-widget built from main or the next release after 0.4.4.',
     }
   : {
@@ -52,7 +52,7 @@ const t = computed(() => isEn.value
       copied: '已复制，师傅马上出发',
       copyFailed: '复制失败，请手动选中代码',
       fees: '上门费 ¥0 · 高空作业费 ¥0 · 终身包心理降温',
-      localeNoteScript: '需要从仓库源码自托管 /widget/embed.js（固定的 0.4.3 CDN 脚本仍为中文，随下一版 npm 发布生效）。',
+      localeNoteScript: '需要从仓库源码自托管 /widget/embed.js（固定的 0.4.4 CDN 脚本仍为中文，随下一版 npm 发布生效）。',
       localeNoteNpm: '需要从仓库 main 分支构建 @yunlefun-home/air-conditioner-widget，或等待 0.4.4 之后的下一版发布。',
     })
 
