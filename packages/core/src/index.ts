@@ -1,6 +1,7 @@
 export * from './audio'
 export * from './condensation'
 export * from './constants'
+export * from './headless'
 export * from './layout'
 export * from './model'
 export * from './motion'
