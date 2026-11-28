@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useData, withBase } from 'vitepress'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { heroAcState } from '../theme/heroAcState'
+import { heroAcState, registerHeroAcController } from '../theme/heroAcState'
 
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
@@ -76,6 +76,25 @@ onMounted(async () => {
       },
     })
     widget.addEventListener('ac-change', handleAcChange)
+    registerHeroAcController({
+      stepTemperature(delta) {
+        if (!widget || !heroAcState.status)
+          return false
+        const next = Math.max(16, Math.min(31, heroAcState.temperature + delta))
+        if (next === heroAcState.temperature)
+          return false
+        widget.setAttribute('temperature', String(next))
+        widget.removeAttribute('temperature')
+        return true
+      },
+      resetTemperature(target = 26) {
+        const clamped = Math.max(16, Math.min(31, target))
+        if (!widget || !heroAcState.status || heroAcState.temperature === clamped)
+          return
+        widget.setAttribute('temperature', String(clamped))
+        widget.removeAttribute('temperature')
+      },
+    })
   }
   catch {
     failed.value = true
@@ -84,6 +103,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   disposed = true
+  registerHeroAcController(undefined)
   widget?.removeEventListener('ac-change', handleAcChange)
   widget?.remove()
   widget = undefined

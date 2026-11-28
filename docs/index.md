@@ -32,6 +32,7 @@ features:
 ---
 
 <script setup>
+import MasterMemeCard from './.vitepress/components/MasterMemeCard.vue'
 import StorePriceBoard from './.vitepress/components/StorePriceBoard.vue'
 </script>
 
@@ -43,8 +44,7 @@ import StorePriceBoard from './.vitepress/components/StorePriceBoard.vue'
 
 ## 师傅，你是做什么工作的？
 
-> ——「师傅，你是做什么工作的？」<br>
-> ——「给网页装空调的。博客太烫、代码冒烟、夏日心浮气躁，都能上门挂一台。」
+<MasterMemeCard />
 
 想直接进样板房吹一会，可以去 [云空调主站（ac.yunyoujun.cn）](https://ac.yunyoujun.cn/)；想把空调连同风扇、电视一起放进 3D 小家，欢迎光临 [云之彼端的家园（home.yunle.fun）](https://home.yunle.fun)。
 

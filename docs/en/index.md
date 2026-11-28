@@ -32,6 +32,7 @@ features:
 ---
 
 <script setup>
+import MasterMemeCard from '../.vitepress/components/MasterMemeCard.vue'
 import StorePriceBoard from '../.vitepress/components/StorePriceBoard.vue'
 </script>
 
@@ -43,8 +44,7 @@ Available across standard & wide wall units, corner floating widgets, 3D wall & 
 
 ## “Hey, what do you do for a living?”
 
-> — “Hey buddy, what do you do for a living?”<br>
-> — “I install air conditioners on websites. Your blog looked a little overheated, so I mounted one in the corner.”
+<MasterMemeCard />
 
 Want to cool down right away? Step into the [Cloud AC Showroom (ac.yunyoujun.cn)](https://ac.yunyoujun.cn/), or furnish a full 3D apartment at [YunLeFun Home (home.yunle.fun)](https://home.yunle.fun).
 

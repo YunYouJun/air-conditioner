@@ -289,3 +289,128 @@ test('primary CTA hover/focus contrast stays AA and home showroom syncs sky & st
     }
   }
 })
+
+test('master meme card toggles stare artwork, chills showroom AC, stays jitter-free, and stays localized', async ({ page }) => {
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 768, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.goto('http://127.0.0.1:5180/')
+
+    const card = page.locator('.master-meme')
+    await card.scrollIntoViewIfNeeded()
+    await expect(card).toBeVisible()
+    await expect(card).toHaveAttribute('data-staring', 'false')
+
+    const workingImg = card.locator('.master-meme__img--working')
+    const stareImg = card.locator('.master-meme__img--stare')
+    await expect.poll(() => workingImg.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    await expect.poll(() => stareImg.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+
+    const askBtn = card.locator('.master-meme__btn--primary')
+    const actions = card.locator('.master-meme__actions')
+    const baseCardBox = (await card.boundingBox())!
+    const baseBtnBox = (await askBtn.boundingBox())!
+    const baseActionsBox = (await actions.boundingBox())!
+    const baseActionsOffsetY = baseActionsBox.y - baseCardBox.y
+
+    if (viewport.width === 1440) {
+      for (const scheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme: scheme })
+        await askBtn.hover()
+        expect(await contrastRatio(askBtn)).toBeGreaterThanOrEqual(4.5)
+        await page.mouse.move(0, 0)
+        await page.keyboard.press('Tab')
+        await askBtn.focus()
+        expect(await askBtn.evaluate(el => el.matches(':focus-visible'))).toBe(true)
+        expect(await contrastRatio(askBtn)).toBeGreaterThanOrEqual(4.5)
+      }
+      await page.emulateMedia({ colorScheme: 'light' })
+    }
+
+    await expect(card.locator('.master-meme__temp')).toContainText('26°C')
+
+    // Click 1 -> 25°C, then Click 2 -> 24°C, measuring zero height/width/actions jitter.
+    await askBtn.click()
+    await expect(card).toHaveAttribute('data-staring', 'true')
+    await expect(card.locator('.master-meme__question')).toContainText('你是做什么工作的')
+    await expect(card.locator('.master-meme__temp')).toContainText('25°C')
+    await expect(page.locator('.showroom-chip')).toContainText('25°C')
+    const click1CardBox = (await card.boundingBox())!
+    const click1BtnBox = (await askBtn.boundingBox())!
+    const click1ActionsBox = (await actions.boundingBox())!
+    expect(Math.abs(click1CardBox.height - baseCardBox.height)).toBeLessThanOrEqual(1)
+    expect(Math.abs(click1BtnBox.width - baseBtnBox.width)).toBeLessThanOrEqual(1)
+    expect(Math.abs((click1ActionsBox.y - click1CardBox.y) - baseActionsOffsetY)).toBeLessThanOrEqual(1)
+    expect(Math.abs(click1ActionsBox.height - baseActionsBox.height)).toBeLessThanOrEqual(1)
+
+    const resetBtn = card.locator('.master-meme__btn--ghost')
+    if (viewport.width === 1440) {
+      for (const scheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme: scheme })
+        await resetBtn.hover()
+        expect(await contrastRatio(resetBtn)).toBeGreaterThanOrEqual(4.5)
+        await page.mouse.move(0, 0)
+        await page.keyboard.press('Tab')
+        await resetBtn.focus()
+        expect(await resetBtn.evaluate(el => el.matches(':focus-visible'))).toBe(true)
+        expect(await contrastRatio(resetBtn)).toBeGreaterThanOrEqual(4.5)
+      }
+      await page.emulateMedia({ colorScheme: 'light' })
+    }
+
+    await askBtn.click()
+    await expect(card.locator('.master-meme__question')).toContainText('吹得出风吗')
+    await expect(card.locator('.master-meme__temp')).toContainText('24°C')
+
+    // Chill all the way down to 16°C frost floor and check zero jitter + warm reset.
+    for (let i = 0; i < 8; i++)
+      await askBtn.click()
+    await expect(card).toHaveAttribute('data-frost', 'true')
+    await expect(card.locator('.master-meme__temp')).toContainText('16°C')
+    await expect(card.locator('.master-meme__question')).toContainText('最后一个问题')
+    const frostCardBox = (await card.boundingBox())!
+    const frostBtnBox = (await askBtn.boundingBox())!
+    const frostActionsBox = (await actions.boundingBox())!
+    expect(Math.abs(frostCardBox.height - baseCardBox.height)).toBeLessThanOrEqual(1)
+    expect(Math.abs(frostBtnBox.width - baseBtnBox.width)).toBeLessThanOrEqual(1)
+    expect(Math.abs((frostActionsBox.y - frostCardBox.y) - baseActionsOffsetY)).toBeLessThanOrEqual(1)
+    expect(Math.abs(frostActionsBox.height - baseActionsBox.height)).toBeLessThanOrEqual(1)
+
+    await resetBtn.click()
+    await expect(card).toHaveAttribute('data-staring', 'false')
+    await expect(card).toHaveAttribute('data-frost', 'false')
+    await expect(card.locator('.master-meme__temp')).toContainText('26°C')
+    const resetCardBox = (await card.boundingBox())!
+    expect(Math.abs(resetCardBox.height - baseCardBox.height)).toBeLessThanOrEqual(1)
+  }
+
+  // Baseline restore check: adjust showroom AC to 24°C first, poke, then reset -> back to 24°C.
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('http://127.0.0.1:5180/')
+  const heroAc = page.locator('hero-air-conditioner')
+  const reduceBtn = heroAc.getByRole('button', { name: 'reduce', exact: true })
+  await reduceBtn.click()
+  await reduceBtn.click()
+  const card = page.locator('.master-meme')
+  await card.scrollIntoViewIfNeeded()
+  await expect(card.locator('.master-meme__temp')).toContainText('24°C')
+  await card.locator('.master-meme__btn--primary').click()
+  await expect(card.locator('.master-meme__temp')).toContainText('23°C')
+  await card.locator('.master-meme__btn--ghost').click()
+  await expect(card.locator('.master-meme__temp')).toContainText('24°C')
+
+  // English version check: zero CJK or full-width punctuation inside .master-meme.
+  await page.goto('http://127.0.0.1:5180/en/')
+  const enCard = page.locator('.master-meme')
+  await enCard.scrollIntoViewIfNeeded()
+  const beforeEnText = await enCard.evaluate(el => el.textContent ?? '')
+  expect(beforeEnText).not.toMatch(/[\u3000-\u303F\uFF00-\uFFEF\u4E00-\u9FFF]/)
+  await enCard.locator('.master-meme__btn--primary').click()
+  await expect(enCard).toHaveAttribute('data-staring', 'true')
+  const afterEnText = await enCard.evaluate(el => el.textContent ?? '')
+  expect(afterEnText).not.toMatch(/[\u3000-\u303F\uFF00-\uFFEF\u4E00-\u9FFF]/)
+  expect(afterEnText).toContain('what do you do for a living')
+})
