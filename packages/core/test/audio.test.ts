@@ -623,19 +623,25 @@ describe('mode acoustics, standby airflow, and modern indoor profile', () => {
     vi.useRealTimers()
   })
 
-  it('synthesizes a modern indoor unit buffer without external work audio', async () => {
+  it('synthesizes a stereo 10s modern indoor unit buffer with hardware loop and boundary continuity', async () => {
     vi.useFakeTimers()
     const fake = fakeAudioContext()
-    const channelData = new Float32Array(44100 * 4)
+    let workChannels: Float32Array[] = []
     Object.assign(fake.context, {
       sampleRate: 44100,
-      createBuffer: vi.fn((_channels: number, length: number) => ({
-        duration: length / 44100,
-        getChannelData: () => channelData,
-      })),
+      createBuffer: vi.fn((channels: number, length: number) => {
+        const buffers = Array.from({ length: channels }, () => new Float32Array(length))
+        if (channels === 2)
+          workChannels = buffers
+        return {
+          numberOfChannels: channels,
+          duration: length / 44100,
+          getChannelData: (channel: number) => buffers[channel],
+        }
+      }),
     })
 
-    const controller = createAcAudioController(fakeElements(), {
+    const controller = createAcAudioController({}, {
       ...webOptions(fake),
       soundProfile: 'modern',
     })
@@ -643,46 +649,60 @@ describe('mode acoustics, standby airflow, and modern indoor profile', () => {
     await vi.advanceTimersByTimeAsync(0)
 
     expect(fake.sources).toHaveLength(1)
-    expect(fake.sources[0].buffer?.duration).toBe(4)
-    // Non-zero synthesized pink noise signal
-    expect(channelData.some(sample => sample !== 0)).toBe(true)
+    expect((fake.sources[0] as { loop?: boolean }).loop).toBe(true)
+    expect(fake.sources[0].buffer?.duration).toBe(10)
+    expect((fake.sources[0].buffer as { numberOfChannels?: number } | null)?.numberOfChannels).toBe(2)
+    expect(workChannels).toHaveLength(2)
+    expect(workChannels[0].some(sample => sample !== 0)).toBe(true)
+    expect(workChannels[1].some(sample => sample !== 0)).toBe(true)
+    // True decorrelated stereo: left and right channels differ while sharing smooth boundary continuity
+    expect(workChannels[0].some((sample, idx) => sample !== workChannels[1][idx])).toBe(true)
+    for (const ch of workChannels) {
+      const jump = Math.abs(ch[ch.length - 1] - ch[0])
+      expect(jump).toBeLessThan(0.02)
+    }
 
     controller.dispose()
     vi.useRealTimers()
   })
 
-  it('falls back to <audio> when switching modern -> classic and recorded work buffer failed to decode', async () => {
+  it('synthesizes classic profile cleanly without <audio> when external work decode fails, and crossfades classic <-> modern', async () => {
     vi.useFakeTimers()
     const fake = fakeAudioContext()
-    fake.context.decodeAudioData.mockImplementation(async (data: ArrayBuffer) => {
-      const name = new TextDecoder().decode(data)
-      if (name.includes('fan'))
-        throw new Error('decode failed')
-      return { name, duration: name.includes('work') ? 9 : 0.3 }
-    })
-    const channelData = new Float32Array(44100 * 4)
+    fake.context.decodeAudioData.mockRejectedValue(new Error('decode failed'))
     Object.assign(fake.context, {
       sampleRate: 44100,
-      createBuffer: vi.fn((_channels: number, length: number) => ({
-        duration: length / 44100,
-        getChannelData: () => channelData,
-      })),
+      createBuffer: vi.fn((channels: number, length: number) => {
+        const buffers = Array.from({ length: channels }, () => new Float32Array(length))
+        return {
+          numberOfChannels: channels,
+          duration: length / 44100,
+          getChannelData: (channel: number) => buffers[channel],
+        }
+      }),
     })
 
     const elements = fakeElements()
     const controller = createAcAudioController(elements, {
       ...webOptions(fake),
-      soundProfile: 'modern',
+      soundProfile: 'classic',
     })
     controller.resumeFan()
     await vi.advanceTimersByTimeAsync(0)
+
     expect(fake.sources).toHaveLength(1)
+    expect((fake.sources[0] as { loop?: boolean }).loop).toBe(true)
     expect(elements.work.play).not.toHaveBeenCalled()
 
-    // Switching back to classic with missing classic buffer falls back to <audio> instead of silence
-    controller.setSoundProfile('classic')
+    // Switching classic -> modern crossfades old run out over profileCrossfadeMs rather than hard-cutting at 0
+    fake.context.currentTime = 2
+    controller.setSoundProfile('modern')
+    const oldOutputGain = fake.gains[1]
+    expect(oldOutputGain.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0, 2 + soundTimings.profileCrossfadeMs / 1000)
+
     await vi.advanceTimersByTimeAsync(0)
-    expect(elements.work.play).toHaveBeenCalledTimes(1)
+    expect(fake.sources).toHaveLength(2)
+    expect((fake.sources[1] as { loop?: boolean }).loop).toBe(true)
 
     controller.dispose()
     vi.useRealTimers()
@@ -730,74 +750,41 @@ describe('mode acoustics, standby airflow, and modern indoor profile', () => {
     vi.useRealTimers()
   })
 
-  it('switches immediately to synthesized modern audio when selected during fallback startup delay', async () => {
+  it('synthesizes startup, steady loop, and zero network fetches for both classic and modern with no elements', async () => {
     vi.useFakeTimers()
-    const fake = fakeAudioContext()
-    fake.context.decodeAudioData.mockImplementation(async (data: ArrayBuffer) => {
-      const name = new TextDecoder().decode(data)
-      if (name.includes('fan'))
-        throw new Error('decode failed')
-      return { name, duration: name.includes('work') ? 9 : 0.3 }
-    })
-    const channelData = new Float32Array(44100 * 4)
-    Object.assign(fake.context, {
-      sampleRate: 44100,
-      createBuffer: vi.fn((_channels: number, length: number) => ({
-        duration: length / 44100,
-        getChannelData: () => channelData,
-      })),
-    })
+    const load = vi.fn(async (url: string) => new TextEncoder().encode(url).buffer as ArrayBuffer)
+    for (const [profile, mechDur, spinDelay] of [['modern', 1.25, 0.18], ['classic', 3.2, 0.3]] as const) {
+      const fake = fakeAudioContext()
+      Object.assign(fake.context, {
+        sampleRate: 44100,
+        createBuffer: vi.fn((channels: number, length: number) => {
+          const buffers = Array.from({ length: channels }, () => new Float32Array(length))
+          return {
+            numberOfChannels: channels,
+            duration: length / 44100,
+            getChannelData: (channel: number) => buffers[channel],
+          }
+        }),
+      })
 
-    const elements = fakeElements()
-    const controller = createAcAudioController(elements, { ...webOptions(fake), soundProfile: 'classic' })
-    controller.toggleStatusAudio(false)
-    await vi.advanceTimersByTimeAsync(0)
+      const controller = createAcAudioController({}, {
+        ...webOptions(fake),
+        loadAudioData: load,
+        soundProfile: profile,
+      })
+      controller.toggleStatusAudio(false)
+      await vi.advanceTimersByTimeAsync(0)
 
-    // Currently in 8s fallback startup delay (elements.start played, elements.work not yet played)
-    expect(elements.start.play).toHaveBeenCalledTimes(1)
-    expect(elements.work.play).not.toHaveBeenCalled()
+      expect(load).not.toHaveBeenCalled()
+      expect(fake.sources).toHaveLength(2)
+      expect(fake.sources[0].buffer?.duration).toBeCloseTo(mechDur, 2)
+      expect(fake.sources[0].start).toHaveBeenCalledWith(0)
+      expect((fake.sources[1] as { loop?: boolean }).loop).toBe(true)
+      expect(fake.sources[1].buffer?.duration).toBe(10)
+      expect(fake.sources[1].start).toHaveBeenCalledWith(spinDelay)
 
-    controller.setSoundProfile('modern')
-    await vi.advanceTimersByTimeAsync(0)
-    expect(fake.sources).toHaveLength(1)
-    expect(fake.sources[0].buffer?.duration).toBe(4)
-
-    // Advancing past startDelayMs must NOT start the cancelled fallback work element
-    await vi.advanceTimersByTimeAsync(soundTimings.startDelayMs)
-    expect(elements.work.play).not.toHaveBeenCalled()
-
-    controller.dispose()
-    vi.useRealTimers()
-  })
-
-  it('synthesizes both startup and fan loop in modern profile with zero external audio files', async () => {
-    vi.useFakeTimers()
-    const fake = fakeAudioContext()
-    Object.assign(fake.context, {
-      sampleRate: 44100,
-      createBuffer: vi.fn((_channels: number, length: number) => {
-        const data = new Float32Array(length)
-        return {
-          duration: length / 44100,
-          getChannelData: () => data,
-        }
-      }),
-    })
-
-    const controller = createAcAudioController(
-      { start: null, work: null, beep: null },
-      { ...webOptions(fake), soundProfile: 'modern' },
-    )
-    controller.toggleStatusAudio(false)
-    await vi.advanceTimersByTimeAsync(0)
-
-    expect(fake.sources).toHaveLength(2)
-    expect(fake.sources[0].buffer?.duration).toBeCloseTo(4.2, 2)
-    expect(fake.sources[0].start).toHaveBeenCalledWith(0)
-    expect(fake.sources[1].buffer?.duration).toBe(4)
-    expect(fake.sources[1].start).toHaveBeenCalledWith(soundTimings.modernStartDelayMs / 1000)
-
-    controller.dispose()
+      controller.dispose()
+    }
     vi.useRealTimers()
   })
 })

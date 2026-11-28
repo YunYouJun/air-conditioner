@@ -10,7 +10,7 @@ import { onUnmounted } from 'vue'
  *
  * @param getElements 返回当前音频元素引用的函数
  */
-export function useAcAudio(getElements: () => AcAudioElements) {
+export function useAcAudio(getElements: () => AcAudioElements = () => ({})) {
   let controller: AcAudioController | undefined
 
   function ensureController(soundMode: AcSoundMode, fanSpeed: AcFanSpeed) {
@@ -19,15 +19,11 @@ export function useAcAudio(getElements: () => AcAudioElements) {
   }
 
   /**
-   * 提前创建控制器并开始解码。元素还没挂上时什么都不做，避免把空引用缓存下来。
+   * 提前创建音频控制器，准备 Web Audio 合成与手势解锁。
    */
   function prepare(soundMode: AcSoundMode = 'normal', fanSpeed: AcFanSpeed = 'auto') {
     if (controller)
       return controller
-
-    const elements = getElements()
-    if (!elements.beep && !elements.start && !elements.work)
-      return undefined
 
     return ensureController(soundMode, fanSpeed)
   }

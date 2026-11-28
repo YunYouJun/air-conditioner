@@ -354,14 +354,13 @@ describe('@yunlefun-home/air-conditioner-widget', () => {
     expect(unit.style.getPropertyValue('--acw-drip-cycle')).toBe('')
   })
 
-  it('uses preload="none" on fallback audio elements', () => {
+  it('synthesizes audio via Web Audio without rendering <audio> elements', () => {
     defineAirConditionerElement({ tagName: 'test-air-conditioner-audio-preload', enableAudio: true, storage: null })
     const element = document.createElement('test-air-conditioner-audio-preload')
     document.body.appendChild(element)
     const audios = [...element.shadowRoot!.querySelectorAll('audio')]
 
-    expect(audios).toHaveLength(3)
-    expect(audios.every(audio => audio.getAttribute('preload') === 'none')).toBe(true)
+    expect(audios).toHaveLength(0)
     element.remove()
   })
 

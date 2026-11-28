@@ -95,7 +95,7 @@ for (const mobile of [false, true]) {
     const widget = page.locator('air-conditioner-embed')
     await expect(widget).toHaveCount(1)
     await expect(widget).toHaveAttribute('placement', mobile ? 'top-left' : 'top-right')
-    await expect(widget.locator('audio')).toHaveCount(mobile ? 3 : 0)
+    await expect(widget.locator('audio')).toHaveCount(0)
     expect(await page.evaluate(async () => (await document.fonts.load('16px "Digital-7 Mono"')).length)).toBe(1)
     await expect.poll(() => loaded.some(url => url.endsWith('/fonts/digital-7-mono.ttf'))).toBe(true)
     await expect.poll(() => widget.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
@@ -110,8 +110,8 @@ for (const mobile of [false, true]) {
     await widget.getByRole('button', { name: 'add', exact: true }).click()
     await expect(widget.locator('.acw-temperature')).toHaveText('27')
     if (mobile) {
-      await expect.poll(() => loaded.filter(url => url.endsWith('.m4a')).length).toBeGreaterThanOrEqual(3)
-      expect(await widget.locator('audio').evaluateAll(elements => elements.every(element => !(element as HTMLAudioElement).error))).toBe(true)
+      await expect(widget.locator('audio')).toHaveCount(0)
+      expect(loaded.filter(url => /\.(?:m4a|mp3)$/.test(url))).toEqual([])
     }
     await testInfo.attach(`embed-${mobile ? 'mobile' : 'desktop'}`, { body: await page.screenshot(), contentType: 'image/png' })
     await power.press('Escape')

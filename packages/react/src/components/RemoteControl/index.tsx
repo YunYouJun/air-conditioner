@@ -7,16 +7,9 @@ import { useAc, useAcCtx } from '~/context'
 import { useToastCtx } from '~/context/toast'
 import { useLcdAlert } from '~/lib/BreezeNote'
 import { RemoteControlView } from '~/lib/RemoteControlView'
-import { getAssetsUrl } from '~/utils'
 import { getAudioController } from './audio'
 
 import { useAcTemperature } from './temperature'
-
-const SOUND_DI_PATH = getAssetsUrl('/assets/audio/di.m4a')
-const SOUND_AC_WORK_PATH = getAssetsUrl('/assets/audio/ac-work.m4a')
-const SOUND_AIR_EXTRACTOR_FAN_PATH = getAssetsUrl(
-  '/assets/audio/air-extractor-fan.m4a',
-)
 
 /**
  * 遥控
@@ -103,14 +96,6 @@ const RemoteControl: React.FC<{
 
   return (
     <div className="flex flex-col items-center">
-      <audio id="di" src={SOUND_DI_PATH} preload="auto"></audio>
-      <audio id="ac-work" src={SOUND_AC_WORK_PATH} preload="auto"></audio>
-      <audio
-        id="air-extractor-fan"
-        src={SOUND_AIR_EXTRACTOR_FAN_PATH}
-        preload="auto"
-      >
-      </audio>
       {floating
         ? createPortal(
             <RemoteControlView state={ac} onCommand={onCommand} onWarm={() => getAudioController(sound, fan).unlock()} alert={alert} />,

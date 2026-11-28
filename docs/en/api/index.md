@@ -126,7 +126,7 @@ const store = createAirConditionerStore()
 store.dispatch({ type: 'cycleSound' })
 store.dispatch({ type: 'sound', sound: 'mute' })
 
-const audio = createAcAudioController({ beep, start, work }, { soundMode: store.getState().sound })
+const audio = createAcAudioController({}, { soundMode: store.getState().sound })
 ```
 
-Uses Web Audio API by default for seamless cross-faded fan loops and smooth volume transitions, falling back to plain `<audio>` playback if Web Audio or CORS fetch is unavailable.
+Synthesizes stereo indoor airflow (`classic` and `modern` profiles), startup mechanical chimes, mode acoustics, and key beeps natively via the Web Audio API with zero `.mp3`/`.m4a` assets, gapless hardware looping, and smooth crossfades. Optional `<audio>` elements (with `resolveAcAudioAssets()`) remain supported as fallback for non-Web-Audio environments or custom recordings.

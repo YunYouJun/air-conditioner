@@ -29,7 +29,6 @@ import {
   isAcSoundMode,
   observeAcScale,
   observeAcTilt,
-  resolveAcAudioAssets,
 } from '@yunlefun-home/air-conditioner-core'
 import { floatingStyleText } from './floating-style'
 import { widgetStyleText } from './style'
@@ -342,7 +341,6 @@ interface WidgetViewOptions {
   logoHref: string
   showEnergyLabel: boolean
   labels: WidgetAcLabels
-  audio?: ReturnType<typeof resolveAcAudioAssets>
   inlineStyle: boolean
 }
 
@@ -371,18 +369,12 @@ function getSharedStyleSheet(): CSSStyleSheet | null {
  * `updateWidget` 增量更新，这样 CSS 过渡才能播放，按钮的键盘焦点也不会因整块重建而丢失。
  */
 function widgetTemplate(view: WidgetViewOptions) {
-  const audio = view.audio
-    ? `<audio data-audio="beep" src="${escapeHtml(view.audio.beep)}" preload="none"></audio>
-      <audio data-audio="start" src="${escapeHtml(view.audio.start)}" preload="none"></audio>
-      <audio data-audio="work" src="${escapeHtml(view.audio.work)}" preload="none"></audio>`
-    : ''
   const logo = view.logoUrl
     ? `<div class="acw-logo"><a href="${escapeHtml(view.logoHref)}" target="_blank" rel="noreferrer noopener"${view.title ? ` title="${escapeHtml(view.title)}"` : ''} aria-label="${escapeHtml(view.title ?? 'Air Conditioner')}"><img src="${escapeHtml(view.logoUrl)}" alt=""></a></div>`
     : ''
   return `
   ${view.inlineStyle ? `<style>${widgetStyleText}${floatingStyleText}</style>` : ''}
   <div class="acw-root" part="root">
-    ${audio}
     <div class="acw-unit" part="unit">
       <div class="acw-shell">
         ${view.showEnergyLabel ? energyLabel(view.labels) : ''}
@@ -792,7 +784,6 @@ export function defineAirConditionerElement(options: DefineAirConditionerElement
       })
 
       const assetsBaseUrl = options.assetsBaseUrl ?? '/assets'
-      const enableAudio = options.enableAudio ?? true
       ensureDigitFont(assetsBaseUrl)
       if (!this.shadowRoot) {
         const root = this.attachShadow({ mode: 'open' })
@@ -804,7 +795,6 @@ export function defineAirConditionerElement(options: DefineAirConditionerElement
           logoHref: options.logoHref ?? 'https://github.com/YunYouJun/air-conditioner',
           showEnergyLabel: options.showEnergyLabel ?? true,
           labels: this.resolveLabels(),
-          audio: enableAudio ? resolveAcAudioAssets(`${assetsBaseUrl}/audio`, options.audioExt ?? 'm4a') : undefined,
           inlineStyle: !supportsAdopted,
         })
         if (supportsAdopted && sheet)
@@ -1053,18 +1043,13 @@ export function defineAirConditionerElement(options: DefineAirConditionerElement
     }
 
     /**
-     * 有 `<audio>` 时创建控制器并开始解码。重复调用沿用已创建的那一个。
+     * 启用音效时创建纯代码合成音频控制器。重复调用沿用已创建的那一个。
      */
     private ensureAudio(soundMode?: AcSoundMode, fanSpeed?: AcFanSpeed) {
-      const root = this.shadowRoot
-      if (!root?.querySelector('audio'))
+      if (!(options.enableAudio ?? true))
         return undefined
 
-      this.audio ||= createAcAudioController({
-        beep: root.querySelector<HTMLAudioElement>('[data-audio="beep"]'),
-        start: root.querySelector<HTMLAudioElement>('[data-audio="start"]'),
-        work: root.querySelector<HTMLAudioElement>('[data-audio="work"]'),
-      }, { soundMode, fanSpeed })
+      this.audio ||= createAcAudioController({}, { soundMode, fanSpeed })
       return this.audio
     }
 

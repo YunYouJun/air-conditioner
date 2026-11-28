@@ -147,11 +147,15 @@ export function nextAcSoundMode(mode: AcSoundMode | undefined): AcSoundMode {
  * 音效时序。时长单位为毫秒，`*Level` 是风声相对音量（0–1）。
  */
 export const soundTimings = {
-  /** 开机后多久接上持续的风声（启动声约 9 秒） */
+  /** 开机后多久接上持续的风声（外部录音启动声约 9 秒） */
   startDelayMs: 8000,
-  /** 合成静音室内机启动声后多久接上持续风声（4.2 秒启动声，提前交叉淡化） */
+  /** 合成经典空调启动声后进入稳态调节的时长 */
+  classicStartDelayMs: 3600,
+  /** 合成静音室内机启动声后进入稳态调节的时长 */
   modernStartDelayMs: 3800,
-  /** 风声循环首尾的交叉淡化时长 */
+  /** 切换经典 / 现代音效风格时的交叉淡化时长 */
+  profileCrossfadeMs: 400,
+  /** 外部音频风声循环首尾的交叉淡化时长 */
   loopCrossfadeMs: 1500,
   /** 关机时声音淡出时长 */
   stopFadeMs: 600,

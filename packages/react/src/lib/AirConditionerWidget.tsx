@@ -1,7 +1,7 @@
 import type { AcAudioController } from '@yunlefun-home/air-conditioner-core'
 import type { RefObject } from 'react'
 import type { AirConditionerProviderProps } from './context'
-import { createAcAudioController, createAcNotificationPresenter, resolveAcAudioAssets } from '@yunlefun-home/air-conditioner-core'
+import { createAcAudioController, createAcNotificationPresenter } from '@yunlefun-home/air-conditioner-core'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AirConditioner } from './AirConditioner'
 import { BreezeNote, useBreezeNote } from './BreezeNote'
@@ -52,23 +52,19 @@ function Notification() {
 }
 
 /**
- * 音效：按键「嘀」声，开关机时播放启动 / 关闭音效，声音键切换音量（与 Vue 版 useAcAudio 一致）。
+ * 音效：按键「嘀」声，开关机时播放启动 / 关闭音效，声音键切换音量（纯 Web Audio 合成）。
  */
-function AudioEffects(props: Required<Pick<AirConditionerWidgetProps, 'assetsBaseUrl' | 'audioExt'>> & {
+function AudioEffects(props: {
   /** 共享给机身，冷凝水落下时用来播放滴水声 */
   controllerRef: RefObject<AcAudioController | undefined>
 }) {
   const { store } = useAirConditioner()
-  const src = resolveAcAudioAssets(`${props.assetsBaseUrl}/audio`, props.audioExt)
-  const beep = useRef<HTMLAudioElement>(null)
-  const start = useRef<HTMLAudioElement>(null)
-  const work = useRef<HTMLAudioElement>(null)
 
   const { controllerRef } = props
   useLayoutEffect(() => {
     const initial = store.getState()
     const controller = createAcAudioController(
-      { beep: beep.current, start: start.current, work: work.current },
+      {},
       { soundMode: initial.sound, fanSpeed: initial.fan ?? 'auto' },
     )
     controllerRef.current = controller
@@ -88,20 +84,12 @@ function AudioEffects(props: Required<Pick<AirConditionerWidgetProps, 'assetsBas
     }
   }, [controllerRef, store])
 
-  return (
-    <>
-      <audio ref={beep} src={src.beep} preload="auto" />
-      <audio ref={start} src={src.start} preload="auto" />
-      <audio ref={work} src={src.work} preload="auto" />
-    </>
-  )
+  return null
 }
 
 function WidgetContent(props: Omit<AirConditionerWidgetProps, keyof AirConditionerProviderProps>) {
   const { state } = useAirConditioner()
   const {
-    assetsBaseUrl = '/assets',
-    audioExt = 'm4a',
     enableAudio = true,
     showEnergyLabel = true,
   } = props
@@ -117,7 +105,7 @@ function WidgetContent(props: Omit<AirConditionerWidgetProps, keyof AirCondition
       onPointerDownCapture={() => audio.current?.unlock()}
       onKeyDownCapture={() => audio.current?.unlock()}
     >
-      {enableAudio && <AudioEffects assetsBaseUrl={assetsBaseUrl} audioExt={audioExt} controllerRef={audio} />}
+      {enableAudio && <AudioEffects controllerRef={audio} />}
       <AirConditioner title={props.title} logoUrl={props.logoUrl} showEnergyLabel={showEnergyLabel} onDrip={() => audio.current?.drip()} />
       <Notification />
       <RemoteControl onWarm={() => audio.current?.unlock()} />

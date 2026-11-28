@@ -7,8 +7,9 @@ export type AcMode = 'cold' | 'hot'
 export type AcSoundMode = 'normal' | 'sleep' | 'mute'
 
 /**
- * Sound profile for the indoor unit: `classic` plays the recorded fan audio,
- * `modern` synthesizes a whisper-quiet modern inverter cross-flow fan sound.
+ * Sound profile for the indoor unit: `classic` synthesizes a warmer classic AC
+ * unit (or uses explicit `<audio>` elements if provided), while `modern`
+ * synthesizes a whisper-quiet modern inverter cross-flow fan sound.
  */
 export type AcSoundProfile = 'classic' | 'modern'
 
@@ -154,8 +155,8 @@ export interface AcAudioElement {
 }
 
 export interface AcAudioElements {
-  start: AcAudioElement | null
-  work: AcAudioElement | null
+  start?: AcAudioElement | null
+  work?: AcAudioElement | null
   beep?: AcAudioElement | null
 }
 
@@ -228,9 +229,8 @@ export interface CreateAcAudioControllerOptions {
    */
   soundProfile?: AcSoundProfile
   /**
-   * Play through the Web Audio API for a gapless loop and smooth fades.
-   * Falls back to the `<audio>` elements when the API is missing or the
-   * files cannot be fetched (for example across origins without CORS).
+   * Play through the Web Audio API for seamless stereo synthesis and smooth fades.
+   * Falls back to `<audio>` elements when the API is missing or disabled.
    * @default true
    */
   webAudio?: boolean

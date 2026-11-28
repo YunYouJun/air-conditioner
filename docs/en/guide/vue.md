@@ -27,7 +27,7 @@ import '@yunlefun-home/air-conditioner/style.css'
 
 ## Static Assets
 
-Copy the packaged audio clips and seven-segment font into your host project's `public/` directory:
+All audio is now synthesized directly via the Web Audio API (zero `.mp3`/`.m4a` audio downloads), so you only need to host the seven-segment font in your project's `public/` directory:
 
 ```bash
 mkdir -p public/assets
@@ -41,15 +41,11 @@ Expected layout:
 ```
 public/
 └── assets/
-    ├── audio/
-    │   ├── di.m4a
-    │   ├── ac-work.m4a
-    │   └── air-extractor-fan.m4a
     └── fonts/
         └── digital-7-mono.ttf
 ```
 
-- Override audio base paths via `assets-base-url` / `audio-ext`.
+- Audio synthesis requires no external files (`assets-base-url` and `audio-ext` are kept as optional backward-compatible props).
 - `style.css` references `/assets/fonts/digital-7-mono.ttf` by default; override `@font-face` in your own stylesheet if hosted elsewhere. Missing fonts fall back cleanly to monospace.
 
 ## `AirConditionerWidget` Props
@@ -130,32 +126,18 @@ const ac = useAirConditioner()
 
 ### Audio Integration
 
-Connect `useAcAudio` to your `<audio>` elements via `@change` on `AirConditionerProvider`:
+Connect `useAcAudio` via `@change` on `AirConditionerProvider`. By default it synthesizes stereo airflow, startup chimes, and key beeps natively through Web Audio without `<audio>` elements (you can still pass custom `<audio>` element getters optionally):
 
 ```vue
 <script setup lang="ts">
 import { AirConditioner, AirConditionerProvider, RemoteControl, useAcAudio } from '@yunlefun-home/air-conditioner'
-import { resolveAcAudioAssets } from '@yunlefun-home/air-conditioner-core'
-import { ref } from 'vue'
 import '@yunlefun-home/air-conditioner/style.css'
 
-const beep = ref<HTMLAudioElement | null>(null)
-const start = ref<HTMLAudioElement | null>(null)
-const work = ref<HTMLAudioElement | null>(null)
-
-const src = resolveAcAudioAssets('/assets/audio')
-const { handleChange } = useAcAudio(() => ({
-  beep: beep.value,
-  start: start.value,
-  work: work.value,
-}))
+const { handleChange } = useAcAudio()
 </script>
 
 <template>
   <AirConditionerProvider @change="handleChange">
-    <audio ref="beep" :src="src.beep" preload="auto" />
-    <audio ref="start" :src="src.start" preload="auto" />
-    <audio ref="work" :src="src.work" preload="auto" />
     <AirConditioner />
     <RemoteControl />
   </AirConditionerProvider>

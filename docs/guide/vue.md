@@ -27,7 +27,7 @@ import '@yunlefun-home/air-conditioner/style.css'
 
 ## 静态资源
 
-组件依赖一组音效与数码管字体，需要由宿主项目托管在静态资源目录下。从包内拷贝到你的 `public/`：
+组件不再依赖 `.mp3` / `.m4a` 音频文件（按键、启动、立体声风声与模式声学均由浏览器 Web Audio API 实时代码合成），仅依赖数码管字体，需要由宿主项目托管在静态资源目录下。从包内拷贝到你的 `public/`：
 
 ```bash
 mkdir -p public/assets
@@ -41,15 +41,11 @@ cp -r node_modules/@yunlefun-home/air-conditioner/dist/assets/. public/assets/
 ```
 public/
 └── assets/
-    ├── audio/
-    │   ├── di.m4a              # 按键「嘀」声
-    │   ├── ac-work.m4a         # 启动声
-    │   └── air-extractor-fan.m4a  # 工作声
     └── fonts/
         └── digital-7-mono.ttf  # 数码管字体
 ```
 
-- **音频** 路径可通过 `assets-base-url` / `audio-ext` 调整。
+- **音效** 默认由 Web Audio API 纯代码合成立体声冷/暖气流、压缩机与启动提示音，无需托管音频文件（`assetsBaseUrl` / `audioExt` 仅作为向后兼容选项保留）。
 - **字体** 由 `style.css` 中的 `@font-face` 以 `/assets/fonts/digital-7-mono.ttf` 引入；如需放到别处，可在自己的样式里重新声明同名 `@font-face` 覆盖。字体缺失时会回退到等宽字体，不影响功能。
 
 ## `AirConditionerWidget` Props
@@ -153,32 +149,18 @@ const ac = useAirConditioner()
 
 ### 接入音效 {#接入音效}
 
-手动组合时若想要音效，用 `useAcAudio` 把 [core 的音频控制器](/api/#音效与声音模式)接到你自己的 `<audio>` 元素上，并在 Provider 的 `@change` 中调用。它会跟随遥控器「声音」键切换的标准 / 睡眠 / 静音模式：
+手动组合时若想要音效，用 `useAcAudio` 并在 Provider 的 `@change` 中调用即可。默认直接通过 Web Audio API 纯代码合成立体声空调音效，无需挂载 `<audio>` 元素；如需接入自定义录音，仍可向 `useAcAudio(() => ({ beep, start, work }))` 传入 `<audio>` 元素：
 
 ```vue
 <script setup lang="ts">
 import { AirConditioner, AirConditionerProvider, RemoteControl, useAcAudio } from '@yunlefun-home/air-conditioner'
-import { resolveAcAudioAssets } from '@yunlefun-home/air-conditioner-core'
-import { ref } from 'vue'
 import '@yunlefun-home/air-conditioner/style.css'
 
-const beep = ref<HTMLAudioElement | null>(null)
-const start = ref<HTMLAudioElement | null>(null)
-const work = ref<HTMLAudioElement | null>(null)
-
-const src = resolveAcAudioAssets('/assets/audio')
-const { handleChange } = useAcAudio(() => ({
-  beep: beep.value,
-  start: start.value,
-  work: work.value,
-}))
+const { handleChange } = useAcAudio()
 </script>
 
 <template>
   <AirConditionerProvider @change="handleChange">
-    <audio ref="beep" :src="src.beep" preload="auto" />
-    <audio ref="start" :src="src.start" preload="auto" />
-    <audio ref="work" :src="src.work" preload="auto" />
     <AirConditioner />
     <RemoteControl />
   </AirConditionerProvider>

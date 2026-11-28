@@ -172,7 +172,7 @@ store.dispatch({ type: 'sound', sound: 'mute' })
 ```ts
 import { createAcAudioController } from '@yunlefun-home/air-conditioner-core'
 
-const audio = createAcAudioController({ beep, start, work }, { soundMode: store.getState().sound })
+const audio = createAcAudioController({}, { soundMode: store.getState().sound })
 
 store.subscribe((event) => {
   if (event.previousState.sound !== event.state.sound)
@@ -183,7 +183,7 @@ store.subscribe((event) => {
 })
 ```
 
-- 默认通过 Web Audio API 播放：风声无缝循环（首尾交叉淡化），开关机淡入淡出，切换声音模式时音量平滑过渡。
+- 默认通过 Web Audio API 纯代码合成立体声空调风声（支持 `classic` 经典温润风声与 `modern` 现代静音室内机），无需额外 `.mp3` / `.m4a` 文件；风声无缝硬件循环，开关机与冷/暖/待机及切换音效风格均平滑渐变过渡。
 - 开机约 90 秒后室温「达标」，风声逐渐降到一半；之后每隔 3～6 分钟随压缩机发力变大 1～2 分钟再回落。时长与音量见 `soundTimings`。
-- Web Audio 会用 `fetch` 读取 `<audio>` 元素的 `src`。浏览器不支持、音频跨域且未开启 CORS 或解码失败时，自动退回直接播放 `<audio>` 元素（风声用 `loop` 循环，音量用 `volume` / `muted` 控制）。
+- 如需接入自定义 `<audio>` 元素（例如微信小程序等非 Web Audio 环境），仍可在第一个参数传入 `{ beep, start, work }`（文件路径可由 `resolveAcAudioAssets()` 生成）作为可选覆盖或降级兜底。
 - 浏览器要求首次发声发生在用户操作中，请在点击遥控器的回调里调用 `beep()` / `toggleStatusAudio()`。

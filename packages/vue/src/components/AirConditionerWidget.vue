@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { AcChangeEvent, AcFanSpeed, AcNotification, AcSoundMode, AcState } from '@yunlefun-home/air-conditioner-core'
-import { acIconPaths, createAcNotificationPresenter, resolveAcAudioAssets } from '@yunlefun-home/air-conditioner-core'
-import { computed, defineComponent, onMounted, onUnmounted, ref, shallowRef } from 'vue'
+import { acIconPaths, createAcNotificationPresenter } from '@yunlefun-home/air-conditioner-core'
+import { defineComponent, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { useAcAudio } from '../composables/useAcAudio'
 import AirConditioner from './AirConditioner.vue'
 import AirConditionerProvider from './AirConditionerProvider.vue'
@@ -34,17 +34,7 @@ const emit = defineEmits<{
   notify: [notification: AcNotification, event: AcChangeEvent]
 }>()
 
-const audioSrc = computed(() => resolveAcAudioAssets(`${props.assetsBaseUrl}/audio`, props.audioExt))
-
-const beepEl = ref<HTMLAudioElement | null>(null)
-const startEl = ref<HTMLAudioElement | null>(null)
-const workEl = ref<HTMLAudioElement | null>(null)
-
-const { handleChange: handleAudio, drip, prepare } = useAcAudio(() => ({
-  beep: beepEl.value,
-  start: startEl.value,
-  work: workEl.value,
-}))
+const { handleChange: handleAudio, drip, prepare } = useAcAudio()
 
 /** 插槽里才能读到当前声音模式；父组件 onMounted 时 ref 已经挂上，再开始解码 */
 let playback: { sound: AcSoundMode, fan: AcFanSpeed } | undefined
@@ -129,9 +119,6 @@ function onNotify(value: AcNotification, event: AcChangeEvent) {
         @pointerdown.capture="unlockAudio(state.sound, state.fan ?? 'auto')"
         @keydown.capture="unlockAudio(state.sound, state.fan ?? 'auto')"
       >
-        <audio v-if="enableAudio" ref="beepEl" :src="audioSrc.beep" preload="auto" />
-        <audio v-if="enableAudio" ref="startEl" :src="audioSrc.start" preload="auto" />
-        <audio v-if="enableAudio" ref="workEl" :src="audioSrc.work" preload="auto" />
         <PrepareAudio v-if="enableAudio" :sound="state.sound" :fan="state.fan ?? 'auto'" />
 
         <AirConditioner :logo-url="logoUrl" :show-energy-label="showEnergyLabel" @drip="enableAudio && drip()" />

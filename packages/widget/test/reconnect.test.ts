@@ -332,13 +332,44 @@ describe('widget DOM reconnection', () => {
     }
   })
 
-  it('disposes audio on removal and resumes active fan audio without replaying start sound', () => {
+  it('disposes audio on removal and resumes active fan audio without replaying start sound', async () => {
     vi.useFakeTimers()
-    vi.stubGlobal('AudioContext', undefined)
+    const sources: { buffer: { duration: number } | null, loop: boolean, start: ReturnType<typeof vi.fn>, stop: ReturnType<typeof vi.fn> }[] = []
+    const close = vi.fn(async () => {})
+    const fakeParam = (value = 1) => ({
+      value,
+      setValueAtTime: vi.fn(),
+      linearRampToValueAtTime: vi.fn(),
+      exponentialRampToValueAtTime: vi.fn(),
+      setTargetAtTime: vi.fn(),
+      setValueCurveAtTime: vi.fn(),
+      cancelScheduledValues: vi.fn(),
+    })
+    class FakeAudioContext {
+      sampleRate = 44100
+      currentTime = 0
+      state = 'running'
+      destination = {}
+      createGain = () => ({ gain: fakeParam(), connect: vi.fn(), disconnect: vi.fn() })
+      createBiquadFilter = () => ({ type: 'lowpass', frequency: fakeParam(), Q: fakeParam(), connect: vi.fn() })
+      createOscillator = () => ({ type: 'sine', frequency: fakeParam(), connect: vi.fn(), start: vi.fn(), stop: vi.fn(), onended: null })
+      createBuffer = (channels: number, length: number) => ({
+        numberOfChannels: channels,
+        duration: length / 44100,
+        getChannelData: () => new Float32Array(length),
+      })
+
+      createBufferSource = () => {
+        const src = { buffer: null as { duration: number } | null, loop: false, onended: null, connect: vi.fn(), disconnect: vi.fn(), start: vi.fn(), stop: vi.fn() }
+        sources.push(src)
+        return src
+      }
+
+      resume = vi.fn(async () => {})
+      close = close
+    }
+    vi.stubGlobal('AudioContext', FakeAudioContext)
     vi.stubGlobal('webkitAudioContext', undefined)
-    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
-    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
-    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {})
     let element: HTMLElement | undefined
 
     try {
@@ -349,34 +380,31 @@ describe('widget DOM reconnection', () => {
         initialState: { status: false, sound: 'sleep', fan: 'low' },
       })
       const root = element.shadowRoot!
-      const work = root.querySelector<HTMLAudioElement>('[data-audio="work"]')!
-      const start = root.querySelector<HTMLAudioElement>('[data-audio="start"]')!
-      const callsFor = (audio: HTMLAudioElement) => play.mock.contexts.filter(context => context === audio).length
+      const startupSources = () => sources.filter(s => !s.loop)
+      const fanLoopSources = () => sources.filter(s => s.loop)
 
       key(root, 'toggleStatus').click()
-      vi.advanceTimersByTime(soundTimings.startDelayMs)
-      expect(callsFor(start)).toBe(1)
-      expect(callsFor(work)).toBe(1)
+      await vi.advanceTimersByTimeAsync(soundTimings.classicStartDelayMs)
+      expect(startupSources()).toHaveLength(1)
+      expect(fanLoopSources()).toHaveLength(1)
 
       element.remove()
-      expect(pause.mock.calls.length).toBeGreaterThan(0)
-      vi.advanceTimersByTime(10000)
-      expect(callsFor(work)).toBe(1)
+      expect(close).toHaveBeenCalledTimes(1)
+      await vi.advanceTimersByTimeAsync(10000)
+      expect(fanLoopSources()).toHaveLength(1)
 
       document.body.appendChild(element)
-      // Reconnecting resumes the fan loop directly without replaying the startup sound.
-      expect(callsFor(start)).toBe(1)
-      expect(callsFor(work)).toBe(2)
-      expect(work.volume).toBe(0)
-      vi.advanceTimersByTime(soundTimings.loopCrossfadeMs)
-      expect(work.volume).toBeGreaterThan(0)
+      await vi.advanceTimersByTimeAsync(0)
+      // Reconnecting resumes the steady fan loop directly without replaying the startup sound.
+      expect(startupSources()).toHaveLength(1)
+      expect(fanLoopSources()).toHaveLength(2)
 
       key(root, 'toggleStatus').click()
       element.remove()
       document.body.appendChild(element)
-      vi.advanceTimersByTime(soundTimings.startDelayMs)
-      expect(callsFor(start)).toBe(1)
-      expect(callsFor(work)).toBe(2)
+      await vi.advanceTimersByTimeAsync(soundTimings.classicStartDelayMs)
+      expect(startupSources()).toHaveLength(1)
+      expect(fanLoopSources()).toHaveLength(2)
 
       element.remove()
       expect(vi.getTimerCount()).toBe(0)
@@ -386,13 +414,43 @@ describe('widget DOM reconnection', () => {
     }
   })
 
-  it('does not start audio on reconnect when the unit was silent on initial load or turned off while detached', () => {
+  it('does not start audio on reconnect when the unit was silent on initial load or turned off while detached', async () => {
     vi.useFakeTimers()
-    vi.stubGlobal('AudioContext', undefined)
+    const sources: { buffer: { duration: number } | null, loop: boolean, start: ReturnType<typeof vi.fn>, stop: ReturnType<typeof vi.fn> }[] = []
+    const fakeParam = (value = 1) => ({
+      value,
+      setValueAtTime: vi.fn(),
+      linearRampToValueAtTime: vi.fn(),
+      exponentialRampToValueAtTime: vi.fn(),
+      setTargetAtTime: vi.fn(),
+      setValueCurveAtTime: vi.fn(),
+      cancelScheduledValues: vi.fn(),
+    })
+    class FakeAudioContext {
+      sampleRate = 44100
+      currentTime = 0
+      state = 'running'
+      destination = {}
+      createGain = () => ({ gain: fakeParam(), connect: vi.fn(), disconnect: vi.fn() })
+      createBiquadFilter = () => ({ type: 'lowpass', frequency: fakeParam(), Q: fakeParam(), connect: vi.fn() })
+      createOscillator = () => ({ type: 'sine', frequency: fakeParam(), connect: vi.fn(), start: vi.fn(), stop: vi.fn(), onended: null })
+      createBuffer = (channels: number, length: number) => ({
+        numberOfChannels: channels,
+        duration: length / 44100,
+        getChannelData: () => new Float32Array(length),
+      })
+
+      createBufferSource = () => {
+        const src = { buffer: null as { duration: number } | null, loop: false, onended: null, connect: vi.fn(), disconnect: vi.fn(), start: vi.fn(), stop: vi.fn() }
+        sources.push(src)
+        return src
+      }
+
+      resume = vi.fn(async () => {})
+      close = vi.fn(async () => {})
+    }
+    vi.stubGlobal('AudioContext', FakeAudioContext)
     vi.stubGlobal('webkitAudioContext', undefined)
-    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
-    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
-    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {})
     const element = mountAirConditioner(document.body, {
       tagName: 'test-ac-reconnect-audio-silent',
       storage: null,
@@ -400,34 +458,33 @@ describe('widget DOM reconnection', () => {
       initialState: { status: true, sound: 'normal', fan: 'low' },
     })
     const root = element.shadowRoot!
-    const work = root.querySelector<HTMLAudioElement>('[data-audio="work"]')!
-    const start = root.querySelector<HTMLAudioElement>('[data-audio="start"]')!
-    const callsFor = (audio: HTMLAudioElement) => play.mock.contexts.filter(context => context === audio).length
+    const startupSources = () => sources.filter(s => !s.loop)
+    const fanLoopSources = () => sources.filter(s => s.loop)
 
     try {
       // Initially powered on without user gesture: remains silent across DOM moves.
-      expect(callsFor(start)).toBe(0)
-      expect(callsFor(work)).toBe(0)
+      expect(startupSources()).toHaveLength(0)
+      expect(fanLoopSources()).toHaveLength(0)
       element.remove()
       document.body.appendChild(element)
-      vi.advanceTimersByTime(soundTimings.startDelayMs)
-      expect(callsFor(start)).toBe(0)
-      expect(callsFor(work)).toBe(0)
+      await vi.advanceTimersByTimeAsync(soundTimings.classicStartDelayMs)
+      expect(startupSources()).toHaveLength(0)
+      expect(fanLoopSources()).toHaveLength(0)
 
       // Power off then on via user interaction so audio is actively running.
       key(root, 'toggleStatus').click()
       key(root, 'toggleStatus').click()
-      vi.advanceTimersByTime(soundTimings.startDelayMs)
-      expect(callsFor(start)).toBe(1)
-      expect(callsFor(work)).toBe(1)
+      await vi.advanceTimersByTimeAsync(soundTimings.classicStartDelayMs)
+      expect(startupSources()).toHaveLength(1)
+      expect(fanLoopSources()).toHaveLength(1)
 
       // Turn off via attribute while detached, then reconnect: must stay silent.
       element.remove()
       element.setAttribute('status', 'false')
       document.body.appendChild(element)
-      vi.advanceTimersByTime(soundTimings.startDelayMs)
-      expect(callsFor(start)).toBe(1)
-      expect(callsFor(work)).toBe(1)
+      await vi.advanceTimersByTimeAsync(soundTimings.classicStartDelayMs)
+      expect(startupSources()).toHaveLength(1)
+      expect(fanLoopSources()).toHaveLength(1)
     }
     finally {
       element.remove()

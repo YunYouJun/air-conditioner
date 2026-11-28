@@ -96,6 +96,6 @@ test('the npm tarball works in an independent typed Vite application', async ({ 
   await widget.getByRole('button', { name: 'power', exact: true }).click()
   await widget.getByRole('button', { name: 'add', exact: true }).click()
   await expect(widget.locator('.acw-temperature')).toHaveText('27')
-  expect(await widget.locator('audio').evaluateAll(elements => elements.length === 3 && elements.every(element => !(element as HTMLAudioElement).error))).toBe(true)
+  await expect(widget.locator('audio')).toHaveCount(0)
   expect(errors).toEqual([])
 })
