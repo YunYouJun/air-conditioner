@@ -12,19 +12,19 @@ import type {
 } from '@yunlefun-home/air-conditioner-core'
 import {
   acEnergyLabel,
+  acFanSpeedLabels,
   acIconPaths,
   acModeIcons,
   acModeLabels,
   acShellSize,
   acSoundIcons,
+  acSoundModeLabels,
   bindAcPressRepeat,
   createAcAudioController,
   createAcNotificationPresenter,
   createAirConditionerStore,
   defaultAcState,
   getAcCondensationStyle,
-  getAcEnergyLabelText,
-  getAcRemoteText,
   isAcFanSpeed,
   isAcSoundMode,
   observeAcScale,
@@ -35,6 +35,183 @@ import { floatingStyleText } from './floating-style'
 import { widgetStyleText } from './style'
 
 export { cdnAssets } from './cdn-assets'
+
+/** 界面语言：默认 `zh`，设为 `en` 时 Shadow DOM 内所有可见 / 读屏文案切换为英文。 */
+export type WidgetAcLocale = 'zh' | 'en'
+
+/** 可覆盖的界面文案；`locale` 提供默认值，`labels` 按字段覆盖。 */
+export interface WidgetAcLabels {
+  openRemote: string
+  hideRemote: string
+  /** 遥控器小屏上的「自动」风速标记 */
+  fanAuto: string
+  tempUp: string
+  tempDown: string
+  running: string
+  standby: string
+  on: string
+  off: string
+  powerLabel: string
+  swingLabel: string
+  soundLabel: string
+  fanLabel: string
+  /** 「标签：值」的分隔符 */
+  colon: string
+  /** 小屏读屏文字各段之间的分隔符 */
+  comma: string
+  modes: Record<WidgetAcMode, string>
+  sounds: Record<WidgetAcSoundMode, string>
+  fans: Record<WidgetAcFanSpeed, string>
+  /** 能效标签读屏文字，支持 `{grade}` `{grades}` `{standard}` 占位符 */
+  energyLabel: string
+  /**
+   * 把 core 产生的提示（节能纸条 / 读屏播报）转成当前语言；缺省（`zh`）沿用 core 的中文原文。
+   * 只影响 Shadow DOM 内的显示，`ac-notify` 事件与 `onNotify` 仍收到 core 的原始提示。
+   */
+  localizeNotification?: (notification: AcNotification, event: AcChangeEvent) => AcNotification
+}
+
+export interface WidgetAcLabelOverrides extends Partial<Omit<WidgetAcLabels, 'modes' | 'sounds' | 'fans'>> {
+  modes?: Partial<Record<WidgetAcMode, string>>
+  sounds?: Partial<Record<WidgetAcSoundMode, string>>
+  fans?: Partial<Record<WidgetAcFanSpeed, string>>
+}
+
+const enSounds: Record<WidgetAcSoundMode, string> = { normal: 'Normal', sleep: 'Sleep', mute: 'Mute' }
+const enFans: Record<WidgetAcFanSpeed, string> = { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High' }
+
+function localizeNotificationEn(notification: AcNotification, event: AcChangeEvent): AcNotification {
+  const { action, state } = event
+  const type = action.type
+  if (notification.kind === 'limit')
+    return { ...notification, message: type === 'increment' ? 'Already at the maximum temperature!' : 'Already at the minimum temperature!' }
+  if (notification.kind === 'setting') {
+    if (type === 'sound' || type === 'cycleSound') {
+      const hints: Record<AcSoundMode, string> = {
+        normal: 'wind and key sounds are back to normal',
+        sleep: 'wind and key sounds are turned down, good night',
+        mute: 'the air conditioner makes no sound',
+      }
+      return { ...notification, message: `${enSounds[state.sound]} mode: ${hints[state.sound]}` }
+    }
+    if (type === 'fan' || type === 'cycleFan') {
+      const fan = state.fan ?? 'auto'
+      return { ...notification, message: fan === 'auto' ? 'Fan: Auto, adjusted to the room temperature' : `Fan: ${enFans[fan]}` }
+    }
+    if (type === 'swing' || type === 'toggleSwing')
+      return { ...notification, message: state.swing ? 'Swing on: the louver and airflow sweep back and forth' : 'Swing off: the louver stays in place' }
+    return notification
+  }
+  // tip：节能建议，温度取自 core 文案里的数字
+  const temperature = notification.message.match(/-?\d+/)?.[0] ?? String(state.temperature)
+  return {
+    ...notification,
+    message: state.mode === 'cold' ? `Cooling above ${temperature}°C saves energy` : `Heating below ${temperature}°C saves energy`,
+    detail: notification.detail ? 'One degree less helps the planet' : undefined,
+  }
+}
+
+export const widgetAcLabels: Record<WidgetAcLocale, WidgetAcLabels> = {
+  zh: {
+    openRemote: '打开遥控器',
+    hideRemote: '收起遥控器',
+    fanAuto: '自动',
+    tempUp: '温度 +（长按连续调）',
+    tempDown: '温度 −（长按连续调）',
+    running: '运行',
+    standby: '待机',
+    on: '开',
+    off: '关',
+    powerLabel: '电源',
+    swingLabel: '扫风',
+    soundLabel: '声音',
+    fanLabel: '风速',
+    colon: '：',
+    comma: '，',
+    modes: acModeLabels,
+    sounds: acSoundModeLabels,
+    fans: acFanSpeedLabels,
+    energyLabel: '中国能效标识：能效等级 {grade} 级（共 {grades} 级），依据 {standard}',
+  },
+  en: {
+    openRemote: 'Open remote',
+    hideRemote: 'Hide remote',
+    fanAuto: 'Auto',
+    tempUp: 'Temperature + (hold to repeat)',
+    tempDown: 'Temperature − (hold to repeat)',
+    running: 'Running',
+    standby: 'Standby',
+    on: 'On',
+    off: 'Off',
+    powerLabel: 'Power',
+    swingLabel: 'Swing',
+    soundLabel: 'Sound',
+    fanLabel: 'Fan',
+    colon: ': ',
+    comma: ', ',
+    modes: { cold: 'Cool', hot: 'Heat' },
+    sounds: enSounds,
+    fans: enFans,
+    energyLabel: 'China energy label: grade {grade} of {grades}, per {standard}',
+    localizeNotification: localizeNotificationEn,
+  },
+}
+
+function isWidgetLocale(value: unknown): value is WidgetAcLocale {
+  return value === 'zh' || value === 'en'
+}
+
+function pickDefined<T extends object>(source?: T): Partial<T> {
+  if (!source)
+    return {}
+  const defined: Partial<T> = {}
+  for (const key of Object.keys(source) as (keyof T)[]) {
+    const value = source[key]
+    if (value !== undefined)
+      defined[key] = value
+  }
+  return defined
+}
+
+function resolveLabels(
+  locale: WidgetAcLocale,
+  tagOverrides?: WidgetAcLabelOverrides,
+  instanceOverrides?: WidgetAcLabelOverrides,
+): WidgetAcLabels {
+  const base = widgetAcLabels[locale]
+  return {
+    ...base,
+    ...pickDefined(tagOverrides),
+    ...pickDefined(instanceOverrides),
+    modes: { ...base.modes, ...pickDefined(tagOverrides?.modes), ...pickDefined(instanceOverrides?.modes) },
+    sounds: { ...base.sounds, ...pickDefined(tagOverrides?.sounds), ...pickDefined(instanceOverrides?.sounds) },
+    fans: { ...base.fans, ...pickDefined(tagOverrides?.fans), ...pickDefined(instanceOverrides?.fans) },
+  }
+}
+
+const instanceLabelOverrides = new WeakMap<HTMLElement, WidgetAcLabelOverrides>()
+const instanceLocaleRefreshes = new WeakMap<HTMLElement, () => void>()
+
+function getRemoteText(state: AcState, labels: WidgetAcLabels) {
+  const { colon, comma } = labels
+  const swing = `${labels.swingLabel}${colon}${state.swing ? labels.on : labels.off}`
+  const sound = `${labels.soundLabel}${colon}${labels.sounds[state.sound]}`
+  const fan = `${labels.fanLabel}${colon}${labels.fans[state.fan ?? 'auto']}`
+  return {
+    display: `${state.status ? labels.running : labels.standby}${comma}${labels.modes[state.mode]} ${state.temperature}°C${comma}${fan}${comma}${swing}${comma}${sound}`,
+    power: `${labels.powerLabel}${colon}${state.status ? labels.on : labels.off}`,
+    fan,
+    swing,
+    sound,
+  }
+}
+
+function getEnergyLabelText(labels: WidgetAcLabels) {
+  return labels.energyLabel
+    .replace('{grade}', String(acEnergyLabel.grade))
+    .replace('{grades}', String(acEnergyLabel.grades))
+    .replace('{standard}', acEnergyLabel.standard)
+}
 
 export type WidgetAcMode = 'cold' | 'hot'
 
@@ -99,6 +276,10 @@ export interface DefineAirConditionerElementOptions {
   enableAudio?: boolean
   /** 是否显示能效标签，默认 `true` */
   showEnergyLabel?: boolean
+  /** 界面语言，默认 `zh`；也可通过 `locale` HTML 属性设置（属性优先）。 */
+  locale?: WidgetAcLocale
+  /** 按字段覆盖当前语言的界面文案。 */
+  labels?: WidgetAcLabelOverrides
   onNotify?: (notification: WidgetAcNotification, event: WidgetAcChangeEvent) => void
 }
 
@@ -138,11 +319,11 @@ function dotRow(row: AcDotRow) {
   return `<div class="acw-dot-row" style="--acw-dot-color: ${row.color}">${dots}</div>`
 }
 
-function energyLabel() {
+function energyLabel(labels: WidgetAcLabels) {
   const levels = acEnergyLabel.levels
     .map(level => `<div class="acw-energy-level" style="background-color: ${level.background}; width: ${level.width}"></div>`)
     .join('')
-  return `<div class="acw-energy-label" role="img" aria-label="${getAcEnergyLabelText()}">
+  return `<div class="acw-energy-label" part="energy-label" role="img" aria-label="${escapeHtml(getEnergyLabelText(labels))}">
     <div class="acw-energy-header">${acEnergyLabel.top.map(row => dotRow(row)).join('')}<span class="acw-energy-qr"></span></div>
     <div class="acw-energy-grades">
       <div class="acw-energy-arrow"><div class="acw-arrow-bar"></div><div class="acw-arrow-tip"></div><div class="acw-arrow-bar acw-arrow-bar-sm"></div></div>
@@ -160,6 +341,7 @@ interface WidgetViewOptions {
   logoUrl: string
   logoHref: string
   showEnergyLabel: boolean
+  labels: WidgetAcLabels
   audio?: ReturnType<typeof resolveAcAudioAssets>
   inlineStyle: boolean
 }
@@ -199,12 +381,12 @@ function widgetTemplate(view: WidgetViewOptions) {
     : ''
   return `
   ${view.inlineStyle ? `<style>${widgetStyleText}${floatingStyleText}</style>` : ''}
-  <div class="acw-root">
+  <div class="acw-root" part="root">
     ${audio}
-    <div class="acw-unit">
+    <div class="acw-unit" part="unit">
       <div class="acw-shell">
-        ${view.showEnergyLabel ? energyLabel() : ''}
-        <div class="acw-display" aria-live="polite">
+        ${view.showEnergyLabel ? energyLabel(view.labels) : ''}
+        <div class="acw-display" part="display" aria-live="polite">
           <div class="acw-display-mode"><span class="acw-mode-icon"></span></div>
           <div class="acw-display-temp">
             <span class="acw-readout"><span class="acw-digit acw-temperature"></span><small class="acw-digit">°C</small></span>
@@ -219,35 +401,35 @@ function widgetTemplate(view: WidgetViewOptions) {
         <span class="acw-drip" aria-hidden="true"></span>
         <span class="acw-led"></span>
       </div>
-      <div class="acw-wind">
+      <div class="acw-wind" part="wind">
         <span class="acw-wind-line"></span><span class="acw-wind-line"></span><span class="acw-wind-line"></span>
       </div>
     </div>
     <div class="acw-notification-region" role="status"><span class="acw-sr-only"></span></div>
-    <div class="acw-dock">
-    <button type="button" class="acw-remote-toggle" aria-expanded="false" aria-controls="acw-remote-panel" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M9 6h6M9 10h6M9 14h2m2 0h2m-6 4h2m2 0h2"/></svg><span class="acw-toggle-label">打开遥控器</span></button>
-    <div class="acw-remote-panel" id="acw-remote-panel">
-    <div class="acw-remote" role="group" aria-label="Air conditioner remote control">
-      <div class="acw-lcd" role="img">
+    <div class="acw-dock" part="dock">
+    <button type="button" class="acw-remote-toggle" part="toggle" aria-expanded="false" aria-controls="acw-remote-panel" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M9 6h6M9 10h6M9 14h2m2 0h2m-6 4h2m2 0h2"/></svg><span class="acw-toggle-label"></span></button>
+    <div class="acw-remote-panel" part="remote-panel" id="acw-remote-panel">
+    <div class="acw-remote" part="remote" role="group" aria-label="Air conditioner remote control">
+      <div class="acw-lcd" part="lcd" role="img">
         <div class="acw-lcd-main">
           <span class="acw-lcd-mode-slot"></span>
           <span class="acw-lcd-temp acw-digit"><span class="acw-lcd-temp-value"></span><small>°C</small></span>
         </div>
         <div class="acw-lcd-status" aria-hidden="true">
-          <span class="acw-lcd-wind"><i></i><i></i><i></i><b>自动</b></span>
+          <span class="acw-lcd-wind"><i></i><i></i><i></i><b></b></span>
           ${icon('swing', 14, 'acw-lcd-swing')}
           <span class="acw-lcd-sound-slot"></span>
         </div>
       </div>
       <button type="button" class="acw-button acw-button-power" aria-label="power" data-action="toggleStatus">${icon('power', 24)}</button>
       <div class="acw-remote-temp">
-        <button type="button" class="acw-button acw-button-temp" aria-label="add" title="温度 +（长按连续调）" data-repeat="increment">${icon('plus', 28)}</button>
-        <button type="button" class="acw-button acw-button-temp" aria-label="reduce" title="温度 −（长按连续调）" data-repeat="decrement">${icon('minus', 28)}</button>
+        <button type="button" class="acw-button acw-button-temp" aria-label="add" data-repeat="increment">${icon('plus', 28)}</button>
+        <button type="button" class="acw-button acw-button-temp" aria-label="reduce" data-repeat="decrement">${icon('minus', 28)}</button>
       </div>
       <div class="acw-remote-row">
         <div class="acw-remote-mode" role="group" aria-label="mode">
-          <button type="button" class="acw-button acw-button-cold" aria-label="cold" title="${acModeLabels.cold}" data-action="cold">${icon('cold', 18)}</button>
-          <button type="button" class="acw-button acw-button-hot" aria-label="hot" title="${acModeLabels.hot}" data-action="hot">${icon('hot', 18)}</button>
+          <button type="button" class="acw-button acw-button-cold" aria-label="cold" data-action="cold">${icon('cold', 18)}</button>
+          <button type="button" class="acw-button acw-button-hot" aria-label="hot" data-action="hot">${icon('hot', 18)}</button>
         </div>
         <button type="button" class="acw-button acw-button-fan" aria-label="fan" data-action="cycleFan">${icon('fan', 20)}</button>
         <button type="button" class="acw-button acw-button-swing" aria-label="swing" data-action="toggleSwing">${icon('swing', 20)}</button>
@@ -263,6 +445,8 @@ function widgetTemplate(view: WidgetViewOptions) {
 interface WidgetRefs {
   root: HTMLElement
   unit: HTMLElement
+  remote: HTMLElement
+  remoteModeGroup: HTMLElement
   modeIcon: Element
   temperature: Element
   led: Element
@@ -279,6 +463,10 @@ interface WidgetRefs {
   soundButton: HTMLElement
   remoteToggle: HTMLButtonElement
   remoteToggleLabel: Element | null
+  lcdFanAuto: Element
+  tempUpButton: HTMLElement
+  tempDownButton: HTMLElement
+  energyLabel: Element | null
   remotePanel: HTMLElement
 }
 
@@ -286,6 +474,8 @@ function collectWidgetRefs(shadowRoot: ShadowRoot): WidgetRefs {
   return {
     root: shadowRoot.querySelector<HTMLElement>('.acw-root')!,
     unit: shadowRoot.querySelector<HTMLElement>('.acw-unit')!,
+    remote: shadowRoot.querySelector<HTMLElement>('.acw-remote')!,
+    remoteModeGroup: shadowRoot.querySelector<HTMLElement>('.acw-remote-mode')!,
     modeIcon: shadowRoot.querySelector('.acw-mode-icon')!,
     temperature: shadowRoot.querySelector('.acw-temperature')!,
     led: shadowRoot.querySelector('.acw-led')!,
@@ -303,6 +493,10 @@ function collectWidgetRefs(shadowRoot: ShadowRoot): WidgetRefs {
     remoteToggle: shadowRoot.querySelector<HTMLButtonElement>('.acw-remote-toggle')!,
     remoteToggleLabel: shadowRoot.querySelector('.acw-toggle-label'),
     remotePanel: shadowRoot.querySelector<HTMLElement>('.acw-remote-panel')!,
+    lcdFanAuto: shadowRoot.querySelector('.acw-lcd-wind b')!,
+    tempUpButton: shadowRoot.querySelector<HTMLElement>('[data-repeat="increment"]')!,
+    tempDownButton: shadowRoot.querySelector<HTMLElement>('[data-repeat="decrement"]')!,
+    energyLabel: shadowRoot.querySelector('.acw-energy-label'),
   }
 }
 
@@ -318,7 +512,7 @@ function replaceAnimated(current: Element, text: string, attribute: [string, str
   return next
 }
 
-function updateWidget(refs: WidgetRefs, state: AcState, previous: AcState | undefined) {
+function updateWidget(refs: WidgetRefs, state: AcState, previous: AcState | undefined, labels: WidgetAcLabels) {
   const status = state.status ? 'on' : 'off'
   const fan = state.fan ?? 'auto'
   for (const element of [refs.root, refs.unit]) {
@@ -359,14 +553,14 @@ function updateWidget(refs: WidgetRefs, state: AcState, previous: AcState | unde
 
   refs.led.setAttribute('aria-label', status)
   refs.wind.setAttribute('aria-hidden', state.status ? 'false' : 'true')
-  updateRemote(refs, state, previous)
+  updateRemote(refs, state, previous, labels)
 }
 
 /**
  * 遥控器：小屏与按键状态，结构与 Vue / React 的 RemoteControl 一致。
  */
-function updateRemote(refs: WidgetRefs, state: AcState, previous: AcState | undefined) {
-  const text = getAcRemoteText(state)
+function updateRemote(refs: WidgetRefs, state: AcState, previous: AcState | undefined, labels: WidgetAcLabels) {
+  const text = getRemoteText(state, labels)
 
   refs.lcd.setAttribute('aria-label', text.display)
   refs.lcd.dataset.status = state.status ? 'on' : 'off'
@@ -381,6 +575,8 @@ function updateRemote(refs: WidgetRefs, state: AcState, previous: AcState | unde
 
   if (previous?.mode !== state.mode) {
     refs.lcdModeSlot.innerHTML = icon(state.mode, 22, 'acw-lcd-mode')
+    refs.coldButton.setAttribute('title', labels.modes.cold)
+    refs.hotButton.setAttribute('title', labels.modes.hot)
     refs.coldButton.setAttribute('aria-pressed', String(state.mode === 'cold'))
     refs.hotButton.setAttribute('aria-pressed', String(state.mode === 'hot'))
   }
@@ -412,7 +608,23 @@ const noteAwayMs = 460
  * 按 core 的呈现方式显示一条提示：节能建议是「出风口吹出的小纸条」，温度到上下限时
  * 小屏抖一下，设置变化只给读屏播报（结构与 Vue / React 一致）。
  */
-function createNotificationView(root: ShadowRoot) {
+function cloneAcEvent(event: AcChangeEvent): AcChangeEvent {
+  return {
+    ...event,
+    action: { ...event.action },
+    state: {
+      ...event.state,
+      temperatures: event.state.temperatures ? { ...event.state.temperatures } : undefined,
+    },
+    previousState: {
+      ...event.previousState,
+      temperatures: event.previousState.temperatures ? { ...event.previousState.temperatures } : undefined,
+    },
+    notification: event.notification ? { ...event.notification } : undefined,
+  }
+}
+
+function createNotificationView(root: ShadowRoot, getLabels: () => WidgetAcLabels) {
   const region = root.querySelector('.acw-notification-region')!
   const lcd = root.querySelector<HTMLElement>('.acw-lcd')!
   const announce = region.querySelector('.acw-sr-only')!
@@ -422,11 +634,31 @@ function createNotificationView(root: ShadowRoot) {
   let noteTimer: ReturnType<typeof setTimeout> | undefined
   let shakeTimer: ReturnType<typeof setTimeout> | undefined
 
+  function clearMessages() {
+    clearTimeout(noteTimer)
+    clearTimeout(shakeTimer)
+    noteTimer = shakeTimer = undefined
+    note?.remove()
+    note = undefined
+    lcd.removeAttribute('data-alert')
+    announce.textContent = ''
+  }
+
   return {
-    present(notification: AcNotification, state: AcState) {
+    present(rawNotification: AcNotification, state: AcState, event?: AcChangeEvent) {
       if (disposed)
         return
-      const how = present(notification, state)
+      let notification = rawNotification
+      const localize = getLabels().localizeNotification
+      if (event && localize) {
+        try {
+          notification = localize({ ...rawNotification }, cloneAcEvent(event)) ?? rawNotification
+        }
+        catch {
+          notification = rawNotification
+        }
+      }
+      const how = present(rawNotification, state)
       if (how === 'skip')
         return
       if (how === 'shake') {
@@ -451,6 +683,7 @@ function createNotificationView(root: ShadowRoot) {
       const next = document.createElement('div')
       note = next
       next.className = 'acw-note'
+      next.setAttribute('part', 'note')
       next.dataset.severity = notification.severity
       next.dataset.mode = state.mode
       next.innerHTML = `<span class="acw-note-icon" aria-hidden="true">${icon('leaf', 14)}</span><span class="acw-note-text"><strong></strong>${notification.detail ? '<small></small>' : ''}</span>`
@@ -471,15 +704,10 @@ function createNotificationView(root: ShadowRoot) {
         }, noteAwayMs)
       }, noteStayMs)
     },
+    clearMessages,
     dispose() {
       disposed = true
-      clearTimeout(noteTimer)
-      clearTimeout(shakeTimer)
-      noteTimer = shakeTimer = undefined
-      note?.remove()
-      note = undefined
-      lcd.removeAttribute('data-alert')
-      announce.textContent = ''
+      clearMessages()
     },
   }
 }
@@ -547,13 +775,21 @@ export function defineAirConditionerElement(options: DefineAirConditionerElement
     private notificationView?: ReturnType<typeof createNotificationView>
     private notificationOwners = new WeakMap<AcChangeEvent, ReturnType<typeof createNotificationView>>()
     private placement?: WidgetAcPlacement
+    private labels: WidgetAcLabels = resolveLabels('zh', options.labels)
 
     static get observedAttributes() {
-      return ['mode', 'status', 'temperature', 'sound', 'swing', 'fan', 'placement']
+      return ['mode', 'status', 'temperature', 'sound', 'swing', 'fan', 'placement', 'locale']
     }
 
     connectedCallback() {
       this.teardownConnection()
+      instanceLocaleRefreshes.set(this, () => {
+        if (!this.refs)
+          return
+        this.applyLocale()
+        this.renderedState = undefined
+        this.render()
+      })
 
       const assetsBaseUrl = options.assetsBaseUrl ?? '/assets'
       const enableAudio = options.enableAudio ?? true
@@ -567,6 +803,7 @@ export function defineAirConditionerElement(options: DefineAirConditionerElement
           logoUrl: options.logoUrl ?? '/yun-logo.svg',
           logoHref: options.logoHref ?? 'https://github.com/YunYouJun/air-conditioner',
           showEnergyLabel: options.showEnergyLabel ?? true,
+          labels: this.resolveLabels(),
           audio: enableAudio ? resolveAcAudioAssets(`${assetsBaseUrl}/audio`, options.audioExt ?? 'm4a') : undefined,
           inlineStyle: !supportsAdopted,
         })
@@ -575,7 +812,7 @@ export function defineAirConditionerElement(options: DefineAirConditionerElement
       }
 
       this.refs ||= collectWidgetRefs(this.shadowRoot!)
-      const notificationView = createNotificationView(this.shadowRoot!)
+      const notificationView = createNotificationView(this.shadowRoot!, () => this.labels)
       this.notificationView = notificationView
       // The model belongs to this element; only connection resources are recreated.
       const reconnecting = Boolean(this.store)
@@ -588,7 +825,7 @@ export function defineAirConditionerElement(options: DefineAirConditionerElement
           // Present only in the connection that observed this particular event.
           const owner = this.notificationOwners.get(event)
           this.notificationOwners.delete(event)
-          owner?.present(notification, event.state)
+          owner?.present(notification, event.state, event)
           this.dispatchEvent(new CustomEvent('ac-notify', {
             detail: { notification, event },
             bubbles: true,
@@ -620,6 +857,7 @@ export function defineAirConditionerElement(options: DefineAirConditionerElement
         this.refs.unit.setAttribute('data-skip-selftest', '')
       if (reconnecting && this.audioRunning && initial.status)
         this.ensureAudio(initial.sound, initial.fan ?? 'auto')?.resumeFan()
+      this.applyLocale()
       this.updatePlacement()
       this.renderedState = undefined
       this.render()
@@ -670,7 +908,66 @@ export function defineAirConditionerElement(options: DefineAirConditionerElement
         this.audio?.drip()
     }
 
+    private currentLocale(): WidgetAcLocale {
+      const attribute = this.getAttribute('locale')
+      return isWidgetLocale(attribute) ? attribute : isWidgetLocale(options.locale) ? options.locale : 'zh'
+    }
+
+    private resolveLabels() {
+      const locale = this.currentLocale()
+      this.labels = resolveLabels(locale, options.labels, instanceLabelOverrides.get(this))
+      return this.labels
+    }
+
+    /** 把静态文案写入 Shadow DOM（挂载与 `locale` 属性变化时调用）。 */
+    private applyLocale() {
+      const refs = this.refs
+      if (!refs)
+        return
+      const locale = this.currentLocale()
+      const labels = this.resolveLabels()
+      refs.root.lang = locale === 'en' ? 'en' : 'zh-CN'
+      refs.lcdFanAuto.textContent = labels.fanAuto
+      refs.tempUpButton.title = labels.tempUp
+      refs.tempDownButton.title = labels.tempDown
+      refs.energyLabel?.setAttribute('aria-label', getEnergyLabelText(labels))
+      if (locale === 'en') {
+        refs.remote.setAttribute('aria-label', 'Air conditioner remote control')
+        refs.remoteModeGroup.setAttribute('aria-label', 'Mode')
+        refs.powerButton.setAttribute('aria-label', labels.powerLabel)
+        refs.tempUpButton.setAttribute('aria-label', labels.tempUp)
+        refs.tempDownButton.setAttribute('aria-label', labels.tempDown)
+        refs.coldButton.setAttribute('aria-label', labels.modes.cold)
+        refs.hotButton.setAttribute('aria-label', labels.modes.hot)
+        refs.fanButton.setAttribute('aria-label', labels.fanLabel)
+        refs.swingButton.setAttribute('aria-label', labels.swingLabel)
+        refs.soundButton.setAttribute('aria-label', labels.soundLabel)
+      }
+      else {
+        refs.remote.setAttribute('aria-label', 'Air conditioner remote control')
+        refs.remoteModeGroup.setAttribute('aria-label', 'mode')
+        refs.powerButton.setAttribute('aria-label', 'power')
+        refs.tempUpButton.setAttribute('aria-label', 'add')
+        refs.tempDownButton.setAttribute('aria-label', 'reduce')
+        refs.coldButton.setAttribute('aria-label', 'cold')
+        refs.hotButton.setAttribute('aria-label', 'hot')
+        refs.fanButton.setAttribute('aria-label', 'fan')
+        refs.swingButton.setAttribute('aria-label', 'swing')
+        refs.soundButton.setAttribute('aria-label', 'sound')
+      }
+      this.setRemoteOpen(!refs.remotePanel.hidden)
+    }
+
     attributeChangedCallback(name: string) {
+      if (name === 'locale') {
+        if (!this.refs)
+          return
+        this.notificationView?.clearMessages()
+        this.applyLocale()
+        this.renderedState = undefined
+        this.render()
+        return
+      }
       if (name === 'placement') {
         this.updatePlacement()
         return
@@ -739,7 +1036,7 @@ export function defineAirConditionerElement(options: DefineAirConditionerElement
       panel.hidden = !open
       toggle.setAttribute('aria-expanded', String(open))
       if (label)
-        label.textContent = open ? '收起遥控器' : '打开遥控器'
+        label.textContent = open ? this.labels.hideRemote : this.labels.openRemote
     }
 
     private onKeyDown = (event: Event) => {
@@ -792,7 +1089,7 @@ export function defineAirConditionerElement(options: DefineAirConditionerElement
     private render() {
       const state = this.store?.getState() ?? defaultAcState
       if (this.refs)
-        updateWidget(this.refs, state, this.renderedState)
+        updateWidget(this.refs, state, this.renderedState, this.labels)
       this.renderedState = state
     }
   }
@@ -802,8 +1099,8 @@ export function defineAirConditionerElement(options: DefineAirConditionerElement
 }
 
 export function mountAirConditioner(target: string | HTMLElement, options: MountAirConditionerOptions = {}): HTMLElement {
-  // Mount placement is per instance; only explicit registration sets a tag-wide default.
-  const { placement, ...elementOptions } = options
+  // Mount placement, locale, and labels are per instance; only explicit registration sets tag-wide defaults.
+  const { placement, locale, labels, ...elementOptions } = options
   const tagName = options.tagName ?? defaultTagName
   defineAirConditionerElement(elementOptions)
 
@@ -812,18 +1109,28 @@ export function mountAirConditioner(target: string | HTMLElement, options: Mount
     throw new Error(`Unable to find target: ${String(target)}`)
 
   if (targetElement.localName === tagName) {
+    if (labels) {
+      instanceLabelOverrides.set(targetElement, labels)
+      instanceLocaleRefreshes.get(targetElement)?.()
+    }
     if (placement)
       targetElement.setAttribute('placement', placement)
+    if (locale)
+      targetElement.setAttribute('locale', locale)
     return targetElement
   }
 
   const element = document.createElement(tagName)
+  if (labels)
+    instanceLabelOverrides.set(element, labels)
   if (options.storageKey)
     element.setAttribute('storage-key', options.storageKey)
   if (options.title)
     element.setAttribute('title', options.title)
   if (placement)
     element.setAttribute('placement', placement)
+  if (locale)
+    element.setAttribute('locale', locale)
 
   targetElement.appendChild(element)
   return element

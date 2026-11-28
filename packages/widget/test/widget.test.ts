@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { acModeIcons, defaultAcState, getAcRemoteText } from '@yunlefun-home/air-conditioner-core'
+import { acModeIcons, defaultAcState, getAcEnergyLabelText, getAcRemoteText } from '@yunlefun-home/air-conditioner-core'
 import { describe, expect, it } from 'vitest'
 import { defineAirConditionerElement, mountAirConditioner } from '../src'
 
@@ -363,5 +363,162 @@ describe('@yunlefun-home/air-conditioner-widget', () => {
     expect(audios).toHaveLength(3)
     expect(audios.every(audio => audio.getAttribute('preload') === 'none')).toBe(true)
     element.remove()
+  })
+
+  it('exposes shadow parts for host page styling', () => {
+    defineAirConditionerElement({ tagName: 'test-ac-parts', enableAudio: false, storage: null })
+    const element = mountAirConditioner(document.body, { tagName: 'test-ac-parts' })
+    const root = element.shadowRoot!
+    for (const part of ['root', 'unit', 'remote', 'wind', 'lcd', 'toggle', 'remote-panel'])
+      expect(root.querySelector(`[part~="${part}"]`), part).not.toBeNull()
+    expect(root.querySelector('[part="remote"]')?.classList.contains('acw-remote')).toBe(true)
+  })
+
+  it('keeps zh labels identical to core and localizes to en', () => {
+    defineAirConditionerElement({ tagName: 'test-ac-locale', enableAudio: false, storage: null })
+    const zh = mountAirConditioner(document.body, { tagName: 'test-ac-locale' })
+    const zhRoot = zh.shadowRoot!
+    const text = getAcRemoteText(defaultAcState)
+    expect(zhRoot.querySelector('.acw-root')?.getAttribute('lang')).toBe('zh-CN')
+    expect(zhRoot.querySelector('.acw-lcd')?.getAttribute('aria-label')).toBe(text.display)
+    expect(zhRoot.querySelector('.acw-lcd-wind b')?.textContent).toBe('自动')
+    expect(zhRoot.querySelector('.acw-energy-label')?.getAttribute('aria-label')).toBe(getAcEnergyLabelText())
+    expect(zhRoot.querySelector('.acw-button-fan')?.getAttribute('title')).toBe(text.fan)
+    expect(zhRoot.querySelector('.acw-button-cold')?.getAttribute('title')).toBe('制冷')
+
+    document.body.innerHTML = ''
+    const en = mountAirConditioner(document.body, { tagName: 'test-ac-locale', locale: 'en', placement: 'top-right' })
+    const root = en.shadowRoot!
+    const toggle = root.querySelector<HTMLButtonElement>('.acw-remote-toggle')!
+    expect(en.getAttribute('locale')).toBe('en')
+    expect(root.querySelector('.acw-root')?.getAttribute('lang')).toBe('en')
+    expect(toggle.textContent).toBe('Open remote')
+    toggle.click()
+    expect(toggle.textContent).toBe('Hide remote')
+    expect(root.querySelector('.acw-lcd-wind b')?.textContent).toBe('Auto')
+    expect(root.querySelector('.acw-lcd')?.getAttribute('aria-label')).toBe('Standby, Cool 26°C, Fan: Auto, Swing: Off, Sound: Normal')
+    expect(root.querySelector('.acw-button-power')?.getAttribute('aria-label')).toBe('Power')
+    expect(root.querySelector('.acw-button-power')?.getAttribute('title')).toBe('Power: Off')
+    expect(root.querySelector('.acw-energy-label')?.getAttribute('aria-label')).toContain('China energy label')
+    expect(root.querySelector('.acw-button-cold')?.getAttribute('aria-label')).toBe('Cool')
+    expect(root.querySelector('.acw-button-cold')?.getAttribute('title')).toBe('Cool')
+    expect(root.innerHTML).not.toMatch(/[\u4E00-\u9FFF]/)
+
+    en.setAttribute('locale', 'zh')
+    expect(root.querySelector('.acw-root')?.getAttribute('lang')).toBe('zh-CN')
+    expect(toggle.textContent).toBe('收起遥控器')
+    expect(root.querySelector('.acw-lcd-wind b')?.textContent).toBe('自动')
+  })
+
+  it('keeps undefined label overrides safe and scopes mount labels per instance', () => {
+    const tagName = 'test-ac-labels-scoped'
+    const first = mountAirConditioner(document.body, {
+      tagName,
+      enableAudio: false,
+      storage: null,
+      placement: 'top-left',
+      labels: {
+        openRemote: 'First',
+        energyLabel: undefined,
+      },
+    })
+    const second = mountAirConditioner(document.body, {
+      tagName,
+      enableAudio: false,
+      storage: null,
+      locale: 'en',
+      placement: 'top-right',
+      labels: {
+        openRemote: 'Second',
+      },
+    })
+
+    try {
+      expect(first.shadowRoot?.querySelector('.acw-remote-toggle')?.textContent).toBe('First')
+      expect(first.shadowRoot?.querySelector('.acw-energy-label')?.getAttribute('aria-label')).toBe(getAcEnergyLabelText())
+      expect(second.shadowRoot?.querySelector('.acw-remote-toggle')?.textContent).toBe('Second')
+      expect(second.shadowRoot?.querySelector('.acw-lcd-wind b')?.textContent).toBe('Auto')
+    }
+    finally {
+      first.remove()
+      second.remove()
+    }
+  })
+
+  it('isolates public ac-notify and onNotify from mutating or throwing localizers', () => {
+    const onNotifyMessages: string[] = []
+    const eventMessages: string[] = []
+    const mutating = mountAirConditioner(document.body, {
+      tagName: 'test-ac-mutating-localizer',
+      enableAudio: false,
+      storage: null,
+      initialState: { status: true, mode: 'cold', temperature: 26 },
+      onNotify: n => onNotifyMessages.push(n.message),
+      labels: {
+        localizeNotification(notification, event) {
+          notification.message = 'Mutated in place'
+          if (event.notification)
+            event.notification.message = 'Mutated via event'
+          if (event.state.temperatures)
+            event.state.temperatures.cold = 17
+          return notification
+        },
+      },
+    })
+    mutating.addEventListener('ac-notify', (e) => {
+      eventMessages.push((e as CustomEvent).detail.notification.message)
+    })
+    mutating.shadowRoot!.querySelector<HTMLElement>('.acw-button-hot')!.click()
+    expect(mutating.shadowRoot!.querySelector('.acw-note strong')?.textContent).toBe('Mutated in place')
+    expect(onNotifyMessages).toEqual(['制热调到 20°C 以下更省电'])
+    expect(eventMessages).toEqual(['制热调到 20°C 以下更省电'])
+    mutating.shadowRoot!.querySelector<HTMLElement>('.acw-button-cold')!.click()
+    expect(mutating.shadowRoot!.querySelector('.acw-temperature')?.textContent).toBe('26')
+
+    const throwingEvents: string[] = []
+    const throwing = mountAirConditioner(document.body, {
+      tagName: 'test-ac-throwing-localizer',
+      enableAudio: false,
+      storage: null,
+      labels: {
+        localizeNotification() {
+          throw new Error('boom')
+        },
+      },
+    })
+    throwing.addEventListener('ac-notify', (e) => {
+      throwingEvents.push((e as CustomEvent).detail.notification.message)
+    })
+    throwing.shadowRoot!.querySelector<HTMLElement>('.acw-button-hot')!.click()
+    expect(throwing.shadowRoot!.querySelector('.acw-note strong')?.textContent).toBe('制热调到 20°C 以下更省电')
+    expect(throwingEvents).toEqual(['制热调到 20°C 以下更省电'])
+
+    mutating.remove()
+    throwing.remove()
+  })
+
+  it('localizes notes and announcements in en and exposes part="note"', () => {
+    defineAirConditionerElement({ tagName: 'test-ac-notice', enableAudio: false, storage: null })
+    const element = mountAirConditioner(document.body, { tagName: 'test-ac-notice', locale: 'en' })
+    const root = element.shadowRoot!
+    root.querySelector<HTMLElement>('.acw-button-hot')!.click()
+    const note = root.querySelector('.acw-note')!
+    expect(note.getAttribute('part')).toBe('note')
+    expect(note.querySelector('strong')?.textContent).toBe('Heating below 20°C saves energy')
+    expect(note.querySelector('small')?.textContent).toBe('One degree less helps the planet')
+
+    root.querySelector<HTMLElement>('.acw-button-swing')!.click()
+    expect(root.querySelector('.acw-sr-only')?.textContent).toBe('Swing on: the louver and airflow sweep back and forth')
+    root.querySelector<HTMLElement>('.acw-button-fan')!.click()
+    expect(root.querySelector('.acw-sr-only')?.textContent).toBe('Fan: Low')
+    root.querySelector<HTMLElement>('.acw-button-sound')!.click()
+    expect(root.querySelector('.acw-sr-only')?.textContent).toBe('Sleep mode: wind and key sounds are turned down, good night')
+    expect(root.querySelector('.acw-notification-region')?.textContent).not.toMatch(/[\u4E00-\u9FFF]/)
+
+    // zh keeps core's original text
+    document.body.innerHTML = ''
+    const zh = mountAirConditioner(document.body, { tagName: 'test-ac-notice' })
+    zh.shadowRoot!.querySelector<HTMLElement>('.acw-button-hot')!.click()
+    expect(zh.shadowRoot!.querySelector('.acw-note strong')?.textContent).toBe('制热调到 20°C 以下更省电')
   })
 })

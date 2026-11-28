@@ -37,7 +37,7 @@ Add this exact-version URL to a site's shared header or footer:
 <script defer src="https://cdn.jsdelivr.net/npm/@yunlefun-home/air-conditioner-widget@0.4.4/dist/embed/embed.js" data-placement="top-right"></script>
 ```
 
-Use `data-placement="top-left"` for the left corner, `data-audio="true"` for audio, and `data-storage-key="my-blog:ac"` for a local storage key. Audio is disabled by default in the script installer. The remote opens on click, touch, Enter, or Space and closes with Escape. Loading the script twice keeps a single widget.
+Use `data-placement="top-left"` for the left corner, `data-audio="true"` for audio, `data-locale="en"` for English UI text (default `zh`; available when built from source / next release after `0.4.4`), and `data-storage-key="my-blog:ac"` for a local storage key. Audio is disabled by default in the script installer. The remote opens on click, touch, Enter, or Space and closes with Escape. Loading the script twice keeps a single widget.
 
 Upgrade by changing the exact version; avoid `latest` in production. [Try the installation demo](https://yunyoujun.github.io/air-conditioner/widget/).
 

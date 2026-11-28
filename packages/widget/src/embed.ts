@@ -5,6 +5,7 @@ const script = document.currentScript as HTMLScriptElement | null
 if (script?.src) {
   const assetsBaseUrl = new URL('./assets', script.src).href
   const placement = script.dataset.placement === 'top-left' ? 'top-left' : 'top-right'
+  const locale = script.dataset.locale === 'en' ? 'en' : 'zh'
   const enableAudio = script.dataset.audio === 'true'
   const storageKey = script.dataset.storageKey || 'ac:embed'
   const mount = () => {
@@ -14,6 +15,7 @@ if (script?.src) {
     mountAirConditioner(document.body, {
       tagName: 'air-conditioner-embed',
       placement,
+      locale,
       assetsBaseUrl,
       logoUrl: new URL('./yun-logo.svg', script.src).href,
       enableAudio,
