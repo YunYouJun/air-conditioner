@@ -149,6 +149,8 @@ export function nextAcSoundMode(mode: AcSoundMode | undefined): AcSoundMode {
 export const soundTimings = {
   /** 开机后多久接上持续的风声（启动声约 9 秒） */
   startDelayMs: 8000,
+  /** 合成静音室内机启动声后多久接上持续风声（4.2 秒启动声，提前交叉淡化） */
+  modernStartDelayMs: 3800,
   /** 风声循环首尾的交叉淡化时长 */
   loopCrossfadeMs: 1500,
   /** 关机时声音淡出时长 */

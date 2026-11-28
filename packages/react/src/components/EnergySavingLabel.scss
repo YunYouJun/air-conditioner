@@ -43,3 +43,17 @@
   margin-bottom: 10px;
   font-size: 3.5rem;
 }
+
+.acw-unit[data-unit-style='tower'] .energy-saving-label {
+  top: 288px;
+  left: 58px;
+  transform: scale(0.18);
+  transform-origin: left top;
+}
+
+.acw-unit[data-unit-style='central'] .energy-saving-label {
+  top: 8px;
+  left: 46px;
+  transform: scale(0.16);
+  transform-origin: left top;
+}

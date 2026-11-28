@@ -769,4 +769,35 @@ describe('mode acoustics, standby airflow, and modern indoor profile', () => {
     controller.dispose()
     vi.useRealTimers()
   })
+
+  it('synthesizes both startup and fan loop in modern profile with zero external audio files', async () => {
+    vi.useFakeTimers()
+    const fake = fakeAudioContext()
+    Object.assign(fake.context, {
+      sampleRate: 44100,
+      createBuffer: vi.fn((_channels: number, length: number) => {
+        const data = new Float32Array(length)
+        return {
+          duration: length / 44100,
+          getChannelData: () => data,
+        }
+      }),
+    })
+
+    const controller = createAcAudioController(
+      { start: null, work: null, beep: null },
+      { ...webOptions(fake), soundProfile: 'modern' },
+    )
+    controller.toggleStatusAudio(false)
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(fake.sources).toHaveLength(2)
+    expect(fake.sources[0].buffer?.duration).toBeCloseTo(4.2, 2)
+    expect(fake.sources[0].start).toHaveBeenCalledWith(0)
+    expect(fake.sources[1].buffer?.duration).toBe(4)
+    expect(fake.sources[1].start).toHaveBeenCalledWith(soundTimings.modernStartDelayMs / 1000)
+
+    controller.dispose()
+    vi.useRealTimers()
+  })
 })

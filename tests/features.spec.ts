@@ -17,20 +17,34 @@ test('supports extra AC features: styles, sound profile, standby, direction, hum
   const panel = page.getByRole('region', { name: '空调扩展功能' })
   await expect(panel).toBeVisible()
 
-  // 2. Switch 2D unit styles and assert computed layout overrides (#47, #147)
+  // 2. Switch 2D unit styles and assert computed layout overrides + energy label alignment (#47, #147)
   const stylesGroup = panel.getByRole('group', { name: '2D空调款式' })
   await stylesGroup.getByRole('button', { name: '柜机' }).click()
   await expect(page.locator('.acw-unit')).toHaveAttribute('data-unit-style', 'tower')
   const towerBox = (await page.locator('.acw-shell').boundingBox())!
+  const towerOutlet = (await page.locator('.acw-outlet').boundingBox())!
+  const towerEnergy = (await page.locator('.acw-energy-label').boundingBox())!
+  const towerSaving = (await page.locator('.energy-saving-label').boundingBox())!
   expect(towerBox.width).toBeLessThan(260)
   expect(towerBox.height).toBeGreaterThan(300)
+  expect(Math.abs(towerEnergy.y - towerSaving.y)).toBeLessThanOrEqual(2)
+  expect(towerSaving.x).toBeGreaterThanOrEqual(towerEnergy.x + towerEnergy.width - 1)
+  expect(towerEnergy.y).toBeGreaterThanOrEqual(towerOutlet.y + towerOutlet.height)
+  expect(towerEnergy.y + towerEnergy.height).toBeLessThanOrEqual(towerBox.y + towerBox.height)
+  expect(towerSaving.y + towerSaving.height).toBeLessThanOrEqual(towerBox.y + towerBox.height)
 
   await stylesGroup.getByRole('button', { name: '中央空调' }).click()
   await expect(page.locator('.acw-unit')).toHaveAttribute('data-unit-style', 'central')
   const centralShell = (await page.locator('.acw-shell').boundingBox())!
   const centralOutlet = (await page.locator('.acw-outlet').boundingBox())!
+  const centralEnergy = (await page.locator('.acw-energy-label').boundingBox())!
+  const centralSaving = (await page.locator('.energy-saving-label').boundingBox())!
   expect(centralShell.height).toBeLessThan(120)
   expect(centralOutlet.y + centralOutlet.height).toBeLessThanOrEqual(centralShell.y + centralShell.height)
+  expect(Math.abs(centralEnergy.y - centralSaving.y)).toBeLessThanOrEqual(2)
+  expect(centralSaving.x).toBeGreaterThanOrEqual(centralEnergy.x + centralEnergy.width - 1)
+  expect(centralEnergy.y + centralEnergy.height).toBeLessThanOrEqual(centralOutlet.y)
+  expect(centralSaving.y + centralSaving.height).toBeLessThanOrEqual(centralOutlet.y)
 
   // Switch back to wall for standard tests
   await stylesGroup.getByRole('button', { name: '挂机' }).click()

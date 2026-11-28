@@ -18,7 +18,8 @@ interface WebEngine {
   /** 总音量，跟随声音模式 */
   master: GainNode
   buffers: Partial<Record<SoundName, AudioBuffer>>
-  /** 合成的现代静音室内机风声（#47），按需生成一次 */
+  /** 合成的现代静音室内机启动声与风声（#47），按需生成一次，不依赖 mp3/m4a */
+  modernStart?: AudioBuffer
   modernWork?: AudioBuffer
   /** 全部资源尝试解码完成（成功与否由 `isProfileReady` 按当前风声风格检查） */
   decodeDone: Promise<void>
@@ -204,6 +205,82 @@ function createModernFanBuffer(context: AudioContext): AudioBuffer | undefined {
       const head = data[i]
       const tail = data[length - fadeSamples + i]
       data[i] = head * t + tail * (1 - t)
+    }
+
+    return buffer
+  }
+  catch {
+    return undefined
+  }
+}
+
+/**
+ * 合成现代变频静音室内机启动声（#47）：极轻的继电器吸合声 + 导风板步进电机嗡鸣 + 贯流风轮平滑起转，
+ * 完全不依赖外部 mp3 / m4a 文件，尾段 0.45 秒渐隐以便与后续风声无缝衔接。
+ */
+function createModernStartBuffer(context: AudioContext): AudioBuffer | undefined {
+  if (typeof context.createBuffer !== 'function')
+    return undefined
+  try {
+    const sampleRate = context.sampleRate || 44100
+    const durationSec = 4.2
+    const length = Math.max(1024, Math.floor(sampleRate * durationSec))
+    const buffer = context.createBuffer(1, length, sampleRate)
+    const data = buffer.getChannelData(0)
+
+    let b0 = 0
+    let b1 = 0
+    let b2 = 0
+    let b3 = 0
+    let b4 = 0
+    let b5 = 0
+    let b6 = 0
+    let smooth = 0
+    let seed = 0x517CC1B7
+
+    for (let i = 0; i < length; i++) {
+      const t = i / sampleRate
+      let sample = 0
+
+      // 1. 0–30ms：柔和的继电器吸合「咔嗒」声
+      if (t < 0.03) {
+        const progress = t / 0.03
+        const freq = 1400 - 980 * progress
+        const env = Math.sin(Math.PI * Math.min(1, t / 0.004)) * Math.exp(-t * 140)
+        sample += Math.sin(2 * Math.PI * freq * t) * 0.04 * env
+      }
+
+      // 2. 60ms–1.10s：导风板步进电机轻微低频嗡鸣
+      if (t >= 0.06 && t <= 1.1) {
+        const local = (t - 0.06) / 1.04
+        const motorEnv = Math.sin(Math.PI * local)
+        sample += (Math.sin(2 * Math.PI * 185 * t) * 0.75 + Math.sin(2 * Math.PI * 370 * t) * 0.25) * 0.015 * motorEnv
+      }
+
+      // 3. 350ms–4.20s：贯流风轮从零加速到稳态风声，末尾 450ms 渐隐衔接 loopFan
+      if (t >= 0.35) {
+        seed = (seed * 1664525 + 1013904223) | 0
+        const white = seed / 0x80000000
+        b0 = 0.99886 * b0 + white * 0.0555179
+        b1 = 0.99332 * b1 + white * 0.0750759
+        b2 = 0.96900 * b2 + white * 0.1538520
+        b3 = 0.86650 * b3 + white * 0.3104856
+        b4 = 0.55000 * b4 + white * 0.5329522
+        b5 = -0.7616 * b5 - white * 0.0168980
+        const pink = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362
+        b6 = white * 0.115926
+
+        const spinProgress = Math.min(1, (t - 0.35) / 2.6)
+        const lpCoeff = 0.04 + 0.14 * spinProgress
+        smooth = smooth * (1 - lpCoeff) + pink * lpCoeff
+
+        const rampIn = 0.5 - 0.5 * Math.cos(Math.PI * spinProgress)
+        const tailStart = durationSec - 0.45
+        const fadeOut = t > tailStart ? Math.max(0, (durationSec - t) / 0.45) : 1
+        sample += smooth * 0.045 * rampIn * fadeOut
+      }
+
+      data[i] = Math.max(-0.8, Math.min(0.8, sample))
     }
 
     return buffer
@@ -465,10 +542,11 @@ export function createAcAudioController(
         }
       }
       // 三份一起下。beep() 只看 buffers.beep，不等风声解码结束。
+      const modernStart = createModernStartBuffer(context)
       const modernWork = createModernFanBuffer(context)
       const decodeDone = Promise.all((['beep', 'start', 'work'] as const).map(decode)).then(() => {})
 
-      return { context, master, buffers, modernWork, decodeDone }
+      return { context, master, buffers, modernStart, modernWork, decodeDone }
     }
     catch {
       return null
@@ -500,8 +578,9 @@ export function createAcAudioController(
   }
 
   function isProfileReady(web: WebEngine, withStart: boolean): boolean {
-    const hasWork = soundProfile === 'modern' ? Boolean(web.modernWork) : Boolean(web.buffers.work)
-    return hasWork && (!withStart || Boolean(web.buffers.start))
+    if (soundProfile === 'modern')
+      return Boolean(web.modernWork && (!withStart || web.modernStart))
+    return Boolean(web.buffers.work && (!withStart || web.buffers.start))
   }
 
   function waitReady(web: WebEngine, withStart = true): Promise<boolean> {
@@ -664,15 +743,18 @@ export function createAcAudioController(
     run = target
 
     const now = web.context.currentTime
-    if (withStart && web.buffers.start) {
-      track(target, playBuffer(web, web.buffers.start, output, now))
-      loopFan(web, target, now + soundTimings.startDelayMs / 1000)
+    const useModern = soundProfile === 'modern' && Boolean(web.modernWork)
+    const startBuffer = useModern ? web.modernStart : web.buffers.start
+    const delayMs = useModern ? soundTimings.modernStartDelayMs : soundTimings.startDelayMs
+    if (withStart && startBuffer) {
+      track(target, playBuffer(web, startBuffer, output, now))
+      loopFan(web, target, now + delayMs / 1000)
       later(() => {
         if (run !== target)
           return
         startFanCycle()
         playModeCue(web, target)
-      }, soundTimings.startDelayMs)
+      }, delayMs)
     }
     else {
       loopFan(web, target, now)

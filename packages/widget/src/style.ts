@@ -1516,9 +1516,12 @@ export const widgetStyleText = `:host {
 }
 
 .acw-unit[data-unit-style="tower"] .acw-shell .acw-energy-label {
-  top: auto;
-  bottom: 14px;
-  left: 14px;
+  --acw-energy-scale: 0.72;
+
+  top: 288px;
+  bottom: auto;
+  left: 16px;
+  transform-origin: left top;
 }
 
 .acw-unit[data-unit-style="tower"] .acw-shell .acw-display {
@@ -1532,7 +1535,7 @@ export const widgetStyleText = `:host {
 }
 
 .acw-unit[data-unit-style="tower"] .acw-shell .acw-logo {
-  top: 256px;
+  top: 244px;
 }
 
 .acw-unit[data-unit-style="tower"] .acw-shell .acw-outlet {
@@ -1589,11 +1592,18 @@ export const widgetStyleText = `:host {
   right: 22px;
 }
 
+.acw-unit[data-unit-style="tower"] .acw-shell .acw-dust-badge {
+  right: 14px;
+  bottom: 18px;
+  left: auto;
+  transform: none;
+}
+
 /* 2D 中央空调：吸顶式线性长条风口 */
 .acw-unit[data-unit-style="central"] .acw-shell,
 .acw-unit[data-size][data-unit-style="central"] .acw-shell {
-  height: 92px;
-  margin-bottom: calc(92px * (var(--acw-scale, 1) - 1));
+  height: 104px;
+  margin-bottom: calc(104px * (var(--acw-scale, 1) - 1));
   border-radius: 8px;
   background: linear-gradient(to bottom, #f7f8fa 0%, #eef1f5 100%);
   box-shadow:
@@ -1603,19 +1613,24 @@ export const widgetStyleText = `:host {
 }
 
 .acw-unit[data-unit-style="central"] .acw-shell .acw-energy-label {
-  display: none;
+  --acw-energy-scale: 0.42;
+
+  display: block;
+  top: 8px;
+  left: 18px;
+  transform-origin: left top;
 }
 
 .acw-unit[data-unit-style="central"] .acw-shell .acw-logo {
-  top: 10px;
-  left: 16px;
-  right: auto;
-  text-align: left;
+  top: 16px;
+  right: 0;
+  left: 0;
+  text-align: center;
 }
 
 .acw-unit[data-unit-style="central"] .acw-shell .acw-display {
   top: 8px;
-  right: 18px;
+  right: 20px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1630,10 +1645,10 @@ export const widgetStyleText = `:host {
 }
 
 .acw-unit[data-unit-style="central"] .acw-shell .acw-outlet {
-  top: 42px;
-  right: 20px;
-  left: 20px;
-  height: 30px;
+  top: 52px;
+  right: 18px;
+  left: 18px;
+  height: 32px;
   border: 1px solid #d5dbe3;
   border-radius: 6px;
   background: #1c222b;
@@ -1647,10 +1662,10 @@ export const widgetStyleText = `:host {
 
 .acw-unit[data-unit-style="central"] .acw-style-vanes {
   position: absolute;
-  top: 47px;
-  right: 26px;
-  left: 26px;
-  height: 20px;
+  top: 57px;
+  right: 24px;
+  left: 24px;
+  height: 22px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1670,7 +1685,7 @@ export const widgetStyleText = `:host {
 }
 
 .acw-unit[data-unit-style="central"] .acw-shell .acw-led {
-  top: 14px;
+  top: 18px;
   right: 8px;
 }
 
