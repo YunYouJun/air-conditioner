@@ -167,6 +167,32 @@ function resolveLink(link: string) {
   transform-origin: 12px 50%;
 }
 
+.price-card:hover .price-card__tag {
+  animation: price-tag-breeze 760ms ease-out;
+}
+
+@keyframes price-tag-breeze {
+  0% {
+    transform: rotate(-3deg);
+  }
+
+  28% {
+    transform: rotate(-6deg);
+  }
+
+  56% {
+    transform: rotate(-1.2deg);
+  }
+
+  80% {
+    transform: rotate(-3.8deg);
+  }
+
+  100% {
+    transform: rotate(-3deg);
+  }
+}
+
 .price-card__hole {
   position: absolute;
   top: 50%;
@@ -315,6 +341,10 @@ function resolveLink(link: string) {
   .price-card,
   .price-card__cta {
     transition: none;
+  }
+
+  .price-card:hover .price-card__tag {
+    animation: none;
   }
 
   .price-card:hover,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useData, withBase } from 'vitepress'
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   heroAcState,
   resetHeroAcTemperature,
@@ -58,7 +58,7 @@ const enLines: DialogueLine[] = [
   },
   {
     question: '"Can it really cool the room with zero electricity?"',
-    reaction: '(Takes off his gloves: keep asking questions like that and the whole room will freeze over.)',
+    reaction: '(Takes off her gloves: keep asking questions like that and the whole room will freeze over.)',
   },
   {
     question: '"Wait, could you make it look cyberpunk?"',
@@ -68,32 +68,32 @@ const enLines: DialogueLine[] = [
 
 const zhIdleLine: DialogueLine = {
   question: '空气安静得有点尴尬……',
-  reaction: '(师傅正踩着梯子往网页右上角打膨胀螺丝。点一下按钮搭个话，无需吹风也能物理降温。)',
+  reaction: '(小云师傅正踩着梯子往网页右上角打膨胀螺丝。点一下按钮搭个话，无需吹风也能物理降温。)',
 }
 
 const enIdleLine: DialogueLine = {
   question: 'The silence gets a little awkward...',
-  reaction: '(He is quietly bolting a mini AC to the corner of your page. Say something to cool the room without wind.)',
+  reaction: '(XiaoYun is quietly bolting a mini AC to the corner of your page. Say something to cool the room without wind.)',
 }
 
 const zhRapidLine: DialogueLine = {
   question: '「师傅？师傅你怎么不说话呀？」',
-  reaction: '（师傅闭上眼睛，深吸了一口冷气。）',
+  reaction: '（小云师傅闭上眼睛，深吸了一口冷气。）',
 }
 
 const enRapidLine: DialogueLine = {
   question: '"Hello? Why are you not saying anything?"',
-  reaction: '(He closes his eyes and inhales the cold air.)',
+  reaction: '(She closes her eyes and inhales the cold air.)',
 }
 
 const zhFrostLine: DialogueLine = {
   question: '「师傅，还……还有最后一个问题——」',
-  reaction: '（师傅默默从工具包里掏出一件军大衣披上：16°C 是遥控器的底线，也是我的。）',
+  reaction: '（小云师傅默默从工具包里掏出一件军大衣披上：16°C 是遥控器的底线，也是我的。）',
 }
 
 const enFrostLine: DialogueLine = {
   question: '"Um, one last tiny question—"',
-  reaction: '(He silently pulls on a parka: 16°C is the remote\'s floor, and mine too.)',
+  reaction: '(She silently pulls on a parka: 16°C is the remote\'s floor, and mine too.)',
 }
 
 const lines = computed(() => (isEn.value ? enLines : zhLines))
@@ -116,9 +116,12 @@ const localTemp = ref(26)
 const atFloor = ref(false)
 const baselineTemp = ref<number | null>(null)
 const pokeSeq = ref(0)
+const mounted = ref(false)
+const syncToastVisible = ref(false)
 
 let recentClicks: number[] = []
 let timers: ReturnType<typeof setTimeout>[] = []
+let toastTimer: ReturnType<typeof setTimeout> | undefined
 
 function clearAllTimers() {
   for (const id of timers)
@@ -186,12 +189,47 @@ const footnoteOptions = computed(() => isEn.value
 
 const activeFootnote = computed(() => (isShowroomSynced.value ? footnoteOptions.value.synced : footnoteOptions.value.standby))
 
+const syncToastText = computed(() => {
+  if (atFloor.value)
+    return isEn.value ? '❄ Showroom #01 hit 16°C frost limit' : '❄ 体验区 1 号机已冷到 16°C 极限'
+  return isEn.value
+    ? `↑ Showroom #01 synced to ${displayTemp.value}°C`
+    : `↑ 体验区 1 号机已同步至 ${displayTemp.value}°C`
+})
+
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
+function showSyncToast() {
+  if (typeof window === 'undefined' || window.scrollY <= 180)
+    return
+  syncToastVisible.value = true
+  if (toastTimer)
+    clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    syncToastVisible.value = false
+    toastTimer = undefined
+  }, 2000)
+}
+
+function hideSyncToastAndScrollTop() {
+  if (toastTimer) {
+    clearTimeout(toastTimer)
+    toastTimer = undefined
+  }
+  syncToastVisible.value = false
+  if (typeof window !== 'undefined')
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+}
+
 function resetMeme() {
   clearAllTimers()
+  if (toastTimer) {
+    clearTimeout(toastTimer)
+    toastTimer = undefined
+  }
+  syncToastVisible.value = false
   recentClicks = []
   const target = baselineTemp.value ?? 26
   staring.value = false
@@ -235,6 +273,7 @@ function askMaster() {
     if (stepped)
       chillCount.value += 1
     atFloor.value = heroAcState.temperature <= 16
+    showSyncToast()
   }
   else {
     if (localTemp.value > 16) {
@@ -256,10 +295,10 @@ function askMaster() {
     phase.value = 'freeze'
     schedule(() => {
       phase.value = 'stare'
-    }, 140)
+    }, 110)
     schedule(() => {
       phase.value = 'reveal'
-    }, 760)
+    }, 720)
   }
 
   schedule(() => {
@@ -268,8 +307,16 @@ function askMaster() {
   }, 3600)
 }
 
+onMounted(() => {
+  mounted.value = true
+})
+
 onBeforeUnmount(() => {
   clearAllTimers()
+  if (toastTimer) {
+    clearTimeout(toastTimer)
+    toastTimer = undefined
+  }
 })
 </script>
 
@@ -288,20 +335,20 @@ onBeforeUnmount(() => {
       :data-staring="staring ? 'true' : 'false'"
       :data-phase="phase"
       :data-frost="atFloor ? 'true' : 'false'"
-      :aria-label="isEn ? 'Poke the technician' : '戳一下师傅'"
+      :aria-label="isEn ? 'Poke XiaoYun the AC technician' : '戳一下小云师傅'"
       @click="askMaster"
     >
       <img
         class="master-meme__img master-meme__img--working"
         :src="workingSrc"
-        :alt="isEn ? 'Technician focused on mounting a white mini AC unit on the wall' : '正在埋头往墙上拧螺丝装小空调的师傅'"
+        :alt="isEn ? 'Chibi XiaoYun focused on mounting a white mini AC unit on the wall' : '正在埋头往墙上拧螺丝装小空调的 Q 版小云师傅'"
         width="640"
         height="640"
       >
       <img
         class="master-meme__img master-meme__img--stare"
         :src="stareSrc"
-        :alt="isEn ? 'Technician freezes mid-screw and slowly turns around with a deadpan stare' : '师傅手一顿，缓缓回头盯着你的无语凝视'"
+        :alt="isEn ? 'Chibi XiaoYun freezes mid-screw and slowly turns around with a deadpan stare' : '小云师傅手一顿，缓缓回头盯着你的无语凝视'"
         width="640"
         height="640"
       >
@@ -431,6 +478,18 @@ onBeforeUnmount(() => {
         </span>
       </p>
     </div>
+
+    <Teleport v-if="mounted" to="body">
+      <button
+        v-if="syncToastVisible"
+        type="button"
+        class="master-meme-toast"
+        :aria-label="isEn ? 'Scroll up to view Showroom #01' : '回到顶部查看体验区 1 号机'"
+        @click="hideSyncToastAndScrollTop"
+      >
+        {{ syncToastText }}
+      </button>
+    </Teleport>
   </section>
 </template>
 
@@ -545,10 +604,8 @@ onBeforeUnmount(() => {
   display: block;
   user-select: none;
   pointer-events: none;
-  transform-origin: 42% 24%;
   transition:
-    opacity 220ms ease,
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 120ms ease,
     filter 280ms ease;
 }
 
@@ -564,64 +621,14 @@ onBeforeUnmount(() => {
   filter: brightness(0.88) saturate(0.72) hue-rotate(-8deg);
 }
 
-.master-meme__img--working {
-  animation: master-working-bob 3.2s ease-in-out infinite;
-}
-
-.master-meme__stage:hover .master-meme__img--working {
-  transform: rotate(-0.6deg);
-}
-
-.master-meme__stage[data-phase='freeze'] .master-meme__img--working {
-  animation: master-freeze-jolt 140ms steps(2, end);
-}
-
-.master-meme__stage[data-staring='true'] .master-meme__img--working {
-  animation: none;
-}
-
 .master-meme__img--stare {
   opacity: 0;
-  transform: scale(1);
 }
 
 .master-meme__stage[data-phase='stare'] .master-meme__img--stare,
-.master-meme__stage[data-phase='reveal'] .master-meme__img--stare {
-  opacity: 1;
-  transform: scale(1.04);
-}
-
+.master-meme__stage[data-phase='reveal'] .master-meme__img--stare,
 .master-meme__stage[data-staring='true'][data-phase='idle'] .master-meme__img--stare {
   opacity: 1;
-}
-
-@keyframes master-working-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-1.5px);
-  }
-}
-
-@keyframes master-freeze-jolt {
-  0% {
-    transform: translateX(0);
-  }
-
-  35% {
-    transform: translateX(-1.5px);
-  }
-
-  70% {
-    transform: translateX(1.5px);
-  }
-
-  100% {
-    transform: translateX(0);
-  }
 }
 
 .master-meme__scene-caption {
@@ -1183,8 +1190,6 @@ onBeforeUnmount(() => {
     transition: none;
   }
 
-  .master-meme__img--working,
-  .master-meme__stage[data-phase='freeze'] .master-meme__img--working,
   .master-meme__dots,
   .master-meme__dot,
   .master-meme__chill-pill,
@@ -1204,6 +1209,63 @@ onBeforeUnmount(() => {
   .master-meme__btn:hover,
   .master-meme__btn:active {
     transform: none;
+  }
+}
+</style>
+
+<style>
+.master-meme-toast {
+  position: fixed;
+  top: calc(var(--vp-nav-height, 64px) + 12px);
+  left: 50%;
+  z-index: 60;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 32px);
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.48);
+  background: rgba(15, 23, 42, 0.92);
+  color: #e0f2fe;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  animation: meme-toast-in 200ms ease;
+}
+
+.master-meme-toast:hover,
+.master-meme-toast:focus-visible {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #38bdf8;
+}
+
+.master-meme-toast:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+@keyframes meme-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .master-meme-toast {
+    animation: none;
   }
 }
 </style>
