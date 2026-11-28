@@ -5,6 +5,7 @@
   "disableScroll": true,
   "usingComponents": {
     "ac-unit": "../../components/ac-unit/ac-unit",
-    "remote-control": "../../components/remote-control/remote-control"
+    "remote-control": "../../components/remote-control/remote-control",
+    "share-poster": "../../components/share-poster/share-poster"
   }
 }

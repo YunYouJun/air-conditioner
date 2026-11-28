@@ -1,0 +1,99 @@
+<view
+  wx:if="{{visible}}"
+  class="sp-overlay {{dark ? 'sp-overlay--dark' : ''}}"
+  catch:tap="onClose"
+>
+  <view class="sp-dialog" catch:tap="onCardTap">
+    <view class="sp-preview-wrap">
+      <image
+        wx:if="{{fallbackImagePath}}"
+        class="sp-fallback-img"
+        src="{{fallbackImagePath}}"
+        mode="widthFix"
+        show-menu-by-longpress="{{true}}"
+      />
+
+      <snapshot wx:else id="ac-poster-snapshot" class="sp-snapshot">
+        <view class="sp-card sp-card--{{posterCopy.accentMode}}">
+          <view class="sp-glow sp-glow--{{posterCopy.accentMode}}" />
+
+          <view class="sp-header">
+            <view class="sp-brand">
+              <image class="sp-brand-logo" src="{{logoUri}}" mode="aspectFit" />
+              <text class="sp-brand-name">便携夏日云空调</text>
+            </view>
+            <view class="sp-status-pill sp-status-pill--{{posterCopy.accentMode}}">
+              <text class="sp-status-pill-text">{{posterCopy.badge}}</text>
+            </view>
+          </view>
+
+          <view class="sp-ac-showcase">
+            <view class="sp-ac-shell">
+              <view class="sp-ac-gloss" />
+              <view class="sp-ac-energy">
+                <view class="sp-ac-energy-bar sp-ac-energy-bar--1" />
+                <view class="sp-ac-energy-bar sp-ac-energy-bar--2" />
+                <view class="sp-ac-energy-bar sp-ac-energy-bar--3" />
+              </view>
+              <image class="sp-ac-center-logo" src="{{logoUri}}" mode="aspectFit" />
+              <view class="sp-ac-readout {{status ? 'sp-ac-readout--on' : ''}}">
+                <text wx:if="{{posterCopy.modeIcon}}" class="sp-ac-mode-icon">{{posterCopy.modeIcon}}</text>
+                <text class="ac-digit sp-ac-temp">{{posterCopy.tempText}}</text>
+                <text class="ac-digit sp-ac-deg">°C</text>
+              </view>
+              <view class="sp-ac-vent" />
+              <view class="sp-ac-led {{status ? 'sp-ac-led--on sp-ac-led--' + posterCopy.accentMode : ''}}" />
+            </view>
+
+            <view wx:if="{{status}}" class="sp-breeze sp-breeze--{{posterCopy.accentMode}}">
+              <view class="sp-breeze-line sp-breeze-line--side" />
+              <view class="sp-breeze-line sp-breeze-line--center" />
+              <view class="sp-breeze-line sp-breeze-line--side" />
+            </view>
+          </view>
+
+          <view class="sp-copy">
+            <text class="sp-headline">{{posterCopy.headline}}</text>
+            <text class="sp-subtitle">{{posterCopy.subtitle}}</text>
+          </view>
+
+          <view class="sp-footer">
+            <view class="sp-footer-info">
+              <text class="sp-footer-title">长按识别小程序码</text>
+              <text class="sp-footer-desc">无需安装 · 即点即吹便携小空调</text>
+              <text class="sp-footer-url">ac.yunyoujun.cn</text>
+            </view>
+            <view class="sp-qr-box">
+              <image class="sp-qr-img" src="{{mpCodeSrc}}" mode="aspectFit" />
+            </view>
+          </view>
+        </view>
+      </snapshot>
+    </view>
+
+    <text wx:if="{{statusHint}}" class="sp-hint">{{statusHint}}</text>
+
+    <view class="sp-actions">
+      <view
+        class="sp-btn sp-btn--primary sp-btn--{{posterCopy.accentMode}} {{capturing ? 'sp-btn--busy' : ''}}"
+        hover-class="sp-btn--hover"
+        hover-stay-time="80"
+        aria-role="button"
+        aria-label="转发海报给朋友或朋友圈"
+        bind:tap="onSharePoster"
+      >
+        <text class="sp-btn-text sp-btn-text--primary">{{capturing ? '正在生成海报...' : '转发海报给朋友 / 朋友圈'}}</text>
+      </view>
+      <view
+        class="sp-btn sp-btn--secondary"
+        hover-class="sp-btn--hover"
+        hover-stay-time="80"
+        aria-role="button"
+        aria-label="关闭分享海报弹窗"
+        bind:tap="onClose"
+      >
+        <text class="sp-btn-text">关闭</text>
+      </view>
+    </view>
+  </view>
+</view>

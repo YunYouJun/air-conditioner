@@ -85,15 +85,32 @@
         >
           <text class="ac-pill-text">触感</text>
         </view>
-        <button
+        <view
           class="ac-pill ac-pill--share"
           hover-class="ac-pill--hover"
-          aria-label="分享便携小空调"
-          open-type="share"
+          hover-stay-time="80"
+          aria-role="button"
+          aria-label="生成分享海报"
+          bind:tap="onOpenSharePoster"
         >
-          <text class="ac-pill-text">分享</text>
-        </button>
+          <text class="ac-pill-text">分享海报</text>
+        </view>
       </view>
     </view>
   </scroll-view>
+
+  <share-poster
+    visible="{{sharePosterVisible}}"
+    status="{{status}}"
+    mode="{{mode}}"
+    temperature="{{temperature}}"
+    fan="{{fan}}"
+    sound="{{sound}}"
+    swing="{{swing}}"
+    room-temp-text="{{roomTempText}}"
+    standby="{{standby}}"
+    dark="{{dark}}"
+    haptics-enabled="{{hapticsEnabled}}"
+    bind:close="onCloseSharePoster"
+  />
 </view>

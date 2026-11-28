@@ -1,7 +1,7 @@
 {
   "name": "@yunlefun-home/air-conditioner-weapp",
   "type": "module",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "private": true,
   "description": "云空调微信小程序原生版（weapp-vite + glass-easel + Skyline）",
   "scripts": {

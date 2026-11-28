@@ -126,6 +126,7 @@ Page({
     alertTick: 0,
     keepScreenOn: false,
     hapticsEnabled: true,
+    sharePosterVisible: false,
   },
 
   onLoad(query: Record<string, string | undefined>) {
@@ -456,5 +457,15 @@ Page({
     if (hapticsEnabled)
       triggerHaptic('toggle', true)
     this.syncView(runtime.store.getState(), runtime)
+  },
+
+  onOpenSharePoster() {
+    const runtime = this.getRuntime()
+    triggerHaptic('tap', runtime?.prefs.hapticsEnabled ?? this.data.hapticsEnabled)
+    this.setData({ sharePosterVisible: true })
+  },
+
+  onCloseSharePoster() {
+    this.setData({ sharePosterVisible: false })
   },
 })
