@@ -1,0 +1,102 @@
+<view
+  class="ac-unit {{status ? 'ac-unit--on' : 'ac-unit--off'}} ac-unit--{{mode}} {{swing ? 'ac-unit--swing' : ''}} {{hasDrip ? 'ac-unit--drip' : ''}} {{dark ? 'ac-unit--dark' : ''}}"
+>
+  <view class="ac-shell">
+    <view class="ac-shell-gloss" />
+
+    <energy-label />
+
+    <view class="ac-display">
+      <view class="ac-display-mode">
+        <text class="ac-mode-icon {{modePop ? 'ac-mode-icon--pop' : ''}}">{{modeIcon}}</text>
+      </view>
+      <view class="ac-display-temp">
+        <view class="ac-readout {{selftesting ? 'ac-readout--hidden' : ''}}">
+          <text class="ac-digit ac-temperature {{tempDir ? 'ac-temperature--' + tempDir : ''}}">{{temperature}}</text>
+          <text class="ac-digit ac-unit-deg">°C</text>
+        </view>
+        <text wx:if="{{selftesting}}" class="ac-digit ac-selftest">88</text>
+      </view>
+    </view>
+
+    <view class="ac-logo">
+      <image class="ac-logo-img" src="{{logoUri}}" mode="aspectFit" />
+    </view>
+
+    <view class="ac-outlet" />
+
+    <view class="ac-vent">
+      <view class="ac-vent-vanes {{status && swing ? 'ac-vent-vanes--swing' : ''}}">
+        <view wx:for="{{vaneBars}}" wx:key="*this" class="ac-vane-bar" />
+      </view>
+    </view>
+
+    <view class="ac-louver {{status ? 'ac-louver--open' : ''}} {{status && swing ? 'ac-louver--swing' : ''}}">
+      <view class="ac-louver-rim" />
+    </view>
+
+    <view
+      class="ac-mist"
+      style="opacity: {{status && mode === 'cold' ? mist : 0}};"
+    >
+      <view
+        wx:for="{{mistPuffs}}"
+        wx:key="left"
+        class="ac-mist-puff {{status && mode === 'cold' && hasMist ? 'ac-mist-puff--active' : ''}}"
+        style="left: {{item.left}}; animation-duration: {{4320 * windPace}}ms; animation-delay: {{item.delayMs}}ms;"
+      />
+    </view>
+
+    <view
+      wx:if="{{hasDrip}}"
+      class="ac-drip ac-drip--active"
+      style="animation-duration: {{dripCycleMs}}ms;"
+      bind:animationiteration="onDripIteration"
+    />
+
+    <view class="ac-led">
+      <view class="ac-led-glow {{status ? 'ac-led-glow--on' : ''}}" />
+    </view>
+  </view>
+
+  <view
+    class="ac-wind"
+    style="opacity: {{status ? windStrength : 0}};"
+  >
+    <view class="ac-wind-slot ac-wind-slot--left">
+      <view class="ac-wind-line {{status && swing ? 'ac-wind-line--swing' : ''}}">
+        <view
+          class="ac-wind-flow ac-wind-flow--{{mode}} {{status ? 'ac-wind-flow--running' : ''}}"
+          style="animation-duration: {{1800 * windPace}}ms; animation-delay: -600ms;"
+        />
+      </view>
+    </view>
+    <view class="ac-wind-slot ac-wind-slot--center">
+      <view class="ac-wind-line {{status && swing ? 'ac-wind-line--swing' : ''}}">
+        <view
+          class="ac-wind-flow ac-wind-flow--{{mode}} {{status ? 'ac-wind-flow--running' : ''}}"
+          style="animation-duration: {{1800 * windPace}}ms; animation-delay: 0ms;"
+        />
+      </view>
+    </view>
+    <view class="ac-wind-slot ac-wind-slot--right">
+      <view class="ac-wind-line {{status && swing ? 'ac-wind-line--swing' : ''}}">
+        <view
+          class="ac-wind-flow ac-wind-flow--{{mode}} {{status ? 'ac-wind-flow--running' : ''}}"
+          style="animation-duration: {{1800 * windPace}}ms; animation-delay: -1200ms;"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{noteMessage}}" class="ac-note-region">
+    <view class="ac-note ac-note--{{noteMode}} {{dark ? 'ac-note--dark' : ''}}">
+      <view class="ac-note-strip" />
+      <image wx:if="{{leafIconUri}}" class="ac-note-icon" src="{{leafIconUri}}" mode="aspectFit" />
+      <view class="ac-note-text">
+        <text class="ac-note-title">{{noteMessage}}</text>
+        <text wx:if="{{noteDetail}}" class="ac-note-detail">{{noteDetail}}</text>
+      </view>
+    </view>
+  </view>
+</view>

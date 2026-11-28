@@ -1,0 +1,137 @@
+<view class="ac-remote {{dark ? 'ac-remote--dark' : ''}}" aria-label="{{displayText}}">
+  <view
+    class="ac-lcd {{status ? 'ac-lcd--on' : 'ac-lcd--off'}} ac-lcd--{{mode}} {{alertShaking ? 'ac-lcd--alert' : ''}}"
+  >
+    <view class="ac-lcd-main">
+      <image class="ac-lcd-mode" src="{{icons.lcdMode}}" mode="aspectFit" />
+      <view class="ac-lcd-temp ac-digit">
+        <text class="ac-lcd-temp-num">{{temperature}}</text>
+        <text class="ac-lcd-temp-deg">°C</text>
+      </view>
+    </view>
+
+    <view class="ac-lcd-status">
+      <view class="ac-lcd-wind {{status ? 'ac-lcd-wind--on' : ''}}">
+        <view class="ac-lcd-bar ac-lcd-bar-1 {{isAutoFan || fanBars >= 1 ? 'ac-lcd-bar--lit' : ''}}" />
+        <view class="ac-lcd-bar ac-lcd-bar-2 {{isAutoFan || fanBars >= 2 ? 'ac-lcd-bar--lit' : ''}}" />
+        <view class="ac-lcd-bar ac-lcd-bar-3 {{isAutoFan || fanBars >= 3 ? 'ac-lcd-bar--lit' : ''}}" />
+        <text wx:if="{{isAutoFan}}" class="ac-lcd-auto">自动</text>
+      </view>
+      <image
+        class="ac-lcd-icon {{swing ? 'ac-lcd-icon--on' : ''}}"
+        src="{{icons.lcdSwing}}"
+        mode="aspectFit"
+      />
+      <image
+        class="ac-lcd-icon {{sound !== 'normal' ? 'ac-lcd-icon--on' : ''}}"
+        src="{{icons.lcdSound}}"
+        mode="aspectFit"
+      />
+    </view>
+  </view>
+
+  <view
+    class="ac-btn ac-btn-power {{status ? 'ac-btn-power--on' : ''}}"
+    hover-class="ac-btn--hover"
+    hover-stay-time="90"
+    aria-role="button"
+    aria-label="{{status ? '关闭电源' : '打开电源'}}"
+    data-command="power"
+    bind:tap="onCommandTap"
+  >
+    <image class="ac-btn-icon-lg" src="{{icons.power}}" mode="aspectFit" />
+  </view>
+
+  <view class="ac-remote-temp">
+    <view
+      class="ac-btn ac-btn-temp ac-btn-temp--top"
+      hover-class="ac-btn--hover"
+      hover-stay-time="80"
+      aria-role="button"
+      aria-label="升高温度"
+      data-direction="increase"
+      bind:touchstart="onTempTouchStart"
+      bind:touchend="onTempTouchEnd"
+      bind:touchcancel="onTempTouchEnd"
+      bind:tap="onTempTap"
+    >
+      <image class="ac-btn-icon-xl" src="{{icons.plus}}" mode="aspectFit" />
+    </view>
+    <view class="ac-temp-divider" />
+    <view
+      class="ac-btn ac-btn-temp ac-btn-temp--bottom"
+      hover-class="ac-btn--hover"
+      hover-stay-time="80"
+      aria-role="button"
+      aria-label="降低温度"
+      data-direction="decrease"
+      bind:touchstart="onTempTouchStart"
+      bind:touchend="onTempTouchEnd"
+      bind:touchcancel="onTempTouchEnd"
+      bind:tap="onTempTap"
+    >
+      <image class="ac-btn-icon-xl" src="{{icons.minus}}" mode="aspectFit" />
+    </view>
+  </view>
+
+  <view class="ac-remote-row">
+    <view class="ac-remote-mode">
+      <view
+        class="ac-btn ac-btn-mode {{mode === 'cold' ? 'ac-btn-mode--active' : ''}}"
+        hover-class="ac-btn--hover"
+        hover-stay-time="80"
+        aria-role="button"
+        aria-label="制冷模式"
+        data-command="cold"
+        bind:tap="onCommandTap"
+      >
+        <image class="ac-btn-icon-sm" src="{{icons.cold}}" mode="aspectFit" />
+      </view>
+      <view
+        class="ac-btn ac-btn-mode {{mode === 'hot' ? 'ac-btn-mode--active' : ''}}"
+        hover-class="ac-btn--hover"
+        hover-stay-time="80"
+        aria-role="button"
+        aria-label="制热模式"
+        data-command="hot"
+        bind:tap="onCommandTap"
+      >
+        <image class="ac-btn-icon-sm" src="{{icons.hot}}" mode="aspectFit" />
+      </view>
+    </view>
+
+    <view
+      class="ac-btn ac-btn-circle {{!isAutoFan ? 'ac-btn-circle--active' : ''}}"
+      hover-class="ac-btn--hover"
+      hover-stay-time="80"
+      aria-role="button"
+      aria-label="切换风速"
+      data-command="fan"
+      bind:tap="onCommandTap"
+    >
+      <image class="ac-btn-icon-md" src="{{icons.fan}}" mode="aspectFit" />
+    </view>
+    <view
+      class="ac-btn ac-btn-circle {{swing ? 'ac-btn-circle--active' : ''}}"
+      hover-class="ac-btn--hover"
+      hover-stay-time="80"
+      aria-role="button"
+      aria-label="{{swing ? '关闭扫风' : '开启扫风'}}"
+      data-command="swing"
+      bind:tap="onCommandTap"
+    >
+      <image class="ac-btn-icon-md" src="{{icons.swing}}" mode="aspectFit" />
+    </view>
+    <view
+      class="ac-btn ac-btn-circle {{sound === 'sleep' ? 'ac-btn-circle--sleep' : ''}} {{sound === 'mute' ? 'ac-btn-circle--mute' : ''}}"
+      hover-class="ac-btn--hover"
+      hover-stay-time="80"
+      aria-role="button"
+      aria-label="切换声音模式"
+      data-command="sound"
+      bind:tap="onCommandTap"
+    >
+      <image class="ac-btn-icon-md" src="{{icons.sound}}" mode="aspectFit" />
+    </view>
+  </view>
+</view>

@@ -1,0 +1,22 @@
+{
+  "name": "@yunlefun-home/air-conditioner-weapp",
+  "type": "module",
+  "version": "0.4.4",
+  "private": true,
+  "description": "云空调微信小程序原生版（weapp-vite + glass-easel + Skyline）",
+  "scripts": {
+    "dev": "weapp-vite dev",
+    "build": "weapp-vite build",
+    "open": "weapp-vite open",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@yunlefun-home/air-conditioner-core": "workspace:*"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "catalog:",
+    "sass": "catalog:",
+    "typescript": "catalog:",
+    "weapp-vite": "catalog:"
+  }
+}

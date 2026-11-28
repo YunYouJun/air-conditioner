@@ -1,0 +1,8 @@
+{
+  "component": true,
+  "componentFramework": "glass-easel",
+  "styleIsolation": "isolated",
+  "usingComponents": {
+    "energy-label": "../energy-label/energy-label"
+  }
+}

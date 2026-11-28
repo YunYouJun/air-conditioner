@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@yunlefun-home/air-conditioner-core": ["../../packages/core/src/index.ts"]
+    },
+    "types": ["miniprogram-api-typings"],
+    "allowJs": false,
+    "strict": true,
+    "strictNullChecks": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipDefaultLibCheck": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts", "vite.config.ts"],
+  "exclude": ["dist", "node_modules"]
+}

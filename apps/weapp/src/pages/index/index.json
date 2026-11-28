@@ -1,0 +1,10 @@
+{
+  "navigationStyle": "custom",
+  "renderer": "skyline",
+  "componentFramework": "glass-easel",
+  "disableScroll": true,
+  "usingComponents": {
+    "ac-unit": "../../components/ac-unit/ac-unit",
+    "remote-control": "../../components/remote-control/remote-control"
+  }
+}

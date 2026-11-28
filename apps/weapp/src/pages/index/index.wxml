@@ -1,0 +1,99 @@
+<view class="ac-page {{dark ? 'ac-page--dark' : ''}} {{status ? 'ac-page--on ac-page--' + mode : ''}}">
+  <view class="ac-ambient-glow {{status ? 'ac-ambient-glow--' + mode : ''}}" />
+
+  <view class="ac-navbar" style="padding-top: {{statusBarHeight}}px;">
+    <view class="ac-navbar-inner" style="height: {{navContentHeight}}px;">
+      <text class="ac-navbar-title">便携小空调</text>
+    </view>
+  </view>
+
+  <scroll-view class="ac-scroll" type="list" scroll-y enable-flex>
+    <view class="ac-stage">
+      <view class="ac-room-pill">
+        <text class="ac-room-temp">室温 {{roomTempText}}°C</text>
+        <text wx:if="{{status && standby}}" class="ac-room-badge">已达温 · 待机送风</text>
+        <text wx:elif="{{status}}" class="ac-room-badge">{{modeLabel}}中 · {{fanLabel}}</text>
+        <text wx:else class="ac-room-badge">已关机</text>
+      </view>
+
+      <ac-unit
+        status="{{status}}"
+        mode="{{mode}}"
+        mode-icon="{{modeIcon}}"
+        temperature="{{temperature}}"
+        fan="{{fan}}"
+        swing="{{swing}}"
+        mist="{{mist}}"
+        has-mist="{{hasMist}}"
+        has-drip="{{hasDrip}}"
+        drip-cycle-ms="{{dripCycleMs}}"
+        wind-pace="{{windPace}}"
+        wind-strength="{{windStrength}}"
+        note-message="{{noteMessage}}"
+        note-detail="{{noteDetail}}"
+        note-mode="{{noteMode}}"
+        leaf-icon-uri="{{icons.leaf}}"
+        dark="{{dark}}"
+        bind:drip="onDrip"
+      />
+
+      <remote-control
+        id="remote"
+        status="{{status}}"
+        mode="{{mode}}"
+        temperature="{{temperature}}"
+        fan="{{fan}}"
+        is-auto-fan="{{isAutoFan}}"
+        fan-bars="{{fanBars}}"
+        swing="{{swing}}"
+        sound="{{sound}}"
+        icons="{{icons}}"
+        display-text="{{displayText}}"
+        alert-tick="{{alertTick}}"
+        dark="{{dark}}"
+        bind:command="onRemoteCommand"
+      />
+
+      <view class="ac-toolbar">
+        <view
+          class="ac-pill"
+          hover-class="ac-pill--hover"
+          hover-stay-time="80"
+          aria-role="button"
+          aria-label="切换音色：当前{{soundProfileLabel}}"
+          bind:tap="onToggleSoundProfile"
+        >
+          <text class="ac-pill-text">音色: {{soundProfileLabel}}</text>
+        </view>
+        <view
+          class="ac-pill {{keepScreenOn ? 'ac-pill--active' : ''}}"
+          hover-class="ac-pill--hover"
+          hover-stay-time="80"
+          aria-role="button"
+          aria-label="切换屏幕常亮"
+          bind:tap="onToggleKeepScreenOn"
+        >
+          <text class="ac-pill-text">常亮</text>
+        </view>
+        <view
+          class="ac-pill {{hapticsEnabled ? 'ac-pill--active' : ''}}"
+          hover-class="ac-pill--hover"
+          hover-stay-time="80"
+          aria-role="button"
+          aria-label="切换触感震动"
+          bind:tap="onToggleHaptics"
+        >
+          <text class="ac-pill-text">触感</text>
+        </view>
+        <button
+          class="ac-pill ac-pill--share"
+          hover-class="ac-pill--hover"
+          aria-label="分享便携小空调"
+          open-type="share"
+        >
+          <text class="ac-pill-text">分享</text>
+        </button>
+      </view>
+    </view>
+  </scroll-view>
+</view>

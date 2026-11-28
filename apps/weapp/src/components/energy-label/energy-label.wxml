@@ -1,0 +1,63 @@
+<view class="ac-energy-label" aria-label="{{ariaLabel}}">
+  <view class="ac-energy-header">
+    <view class="ac-energy-title">
+      <view
+        wx:for="{{topRows}}"
+        wx:for-item="row"
+        wx:key="id"
+        class="ac-dot-row"
+      >
+        <view
+          wx:for="{{row.dots}}"
+          wx:key="*this"
+          class="ac-dot"
+          style="{{row.dotStyle}}"
+        />
+      </view>
+    </view>
+    <view class="ac-energy-qr">
+      <view class="ac-qr-corner ac-qr-tl" />
+      <view class="ac-qr-corner ac-qr-tr" />
+      <view class="ac-qr-corner ac-qr-bl" />
+      <view class="ac-qr-dot" />
+    </view>
+  </view>
+
+  <view class="ac-energy-grades">
+    <view class="ac-energy-arrow">
+      <view class="ac-arrow-bar" />
+      <view class="ac-arrow-tip" />
+      <view class="ac-arrow-bar ac-arrow-bar-sm" />
+    </view>
+    <view
+      wx:for="{{levels}}"
+      wx:for-item="lv"
+      wx:key="id"
+      class="ac-energy-level"
+      style="background-color: {{lv.background}}; width: {{lv.width}};"
+    />
+  </view>
+
+  <view class="ac-energy-detail">
+    <block wx:for="{{detailRows}}" wx:for-item="row" wx:for-index="ri" wx:key="id">
+      <view class="ac-dot-row">
+        <view
+          wx:for="{{row.dots}}"
+          wx:key="*this"
+          class="ac-dot"
+          style="{{row.dotStyle}}"
+        />
+      </view>
+      <view wx:if="{{ri === 0}}" class="ac-energy-detail-line" />
+    </block>
+  </view>
+
+  <view class="ac-dot-row">
+    <view
+      wx:for="{{footerRow.dots}}"
+      wx:key="*this"
+      class="ac-dot"
+      style="{{footerRow.dotStyle}}"
+    />
+  </view>
+</view>

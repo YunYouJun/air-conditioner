@@ -17,7 +17,7 @@
   },
   "scripts": {
     "build": "pnpm -r --filter './packages/*' run build",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm weapp:build",
     "dev": "pnpm run react:dev",
     "react:dev": "pnpm -C packages/react run dev",
     "react:build": "pnpm -C packages/react run build:app",
@@ -26,11 +26,14 @@
     "docs:dev": "pnpm -C docs run docs:dev",
     "docs:build": "pnpm -C docs run docs:build",
     "docs:preview": "pnpm -C docs run docs:preview",
+    "weapp:dev": "pnpm -C apps/weapp run dev",
+    "weapp:build": "pnpm -C apps/weapp run build",
+    "weapp:open": "pnpm -C apps/weapp run open",
     "lint": "eslint .",
     "release": "bumpp",
     "release:packages": "pnpm --filter @yunlefun-home/air-conditioner-core --filter @yunlefun-home/air-conditioner --filter @yunlefun-home/air-conditioner-widget publish --access public",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && pnpm -C apps/weapp run typecheck"
   },
   "browserslist": {
     "production": [
