@@ -1,0 +1,419 @@
+/* 主站应用扩展交互样式（面板、语音口令、原生顶层拆洗弹窗）；机身样式统一在 lib/style.css 中共享 */
+
+/* ------------------------------- 语音脉动 -------------------------------- */
+.ac-mic-pulse {
+  animation: ac-mic-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes ac-mic-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.65;
+  }
+}
+
+/* ------------------------------ 扩展控制面板 ----------------------------- */
+.ac-panel {
+  margin: 14px auto 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.18);
+  display: grid;
+  gap: 10px;
+}
+
+.ac-panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ac-panel__row--stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ac-panel__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.ac-panel__hint {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.ac-panel__control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ac-room-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef6ff;
+  color: #0369a1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ac-room-pill[data-standby='on'] {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.ac-ambient-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.ac-dust-meter {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.ac-mini-btn {
+  appearance: none;
+  min-height: 28px;
+  padding: 0 11px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 999px;
+  background: #fff;
+  color: #374151;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.ac-mini-btn:hover:not(:disabled):not([aria-pressed='true']):not(.ac-mini-btn--primary) {
+  background: #f3f4f6;
+}
+
+.ac-mini-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ac-mini-btn[aria-pressed='true'],
+.ac-mini-btn--primary {
+  border-color: transparent;
+  background: #0288d1;
+  color: #fff;
+}
+
+.ac-mini-btn[aria-pressed='true']:hover:not(:disabled),
+.ac-mini-btn--primary:hover:not(:disabled) {
+  background: #0277bd;
+  color: #fff;
+}
+
+.hot-color .ac-mini-btn[aria-pressed='true'] {
+  background: #c2410c;
+  color: #fff;
+}
+
+.hot-color .ac-mini-btn[aria-pressed='true']:hover:not(:disabled) {
+  background: #9a3412;
+}
+
+/* ------------------------------- 语音口令框 ------------------------------ */
+.ac-voice-box {
+  display: grid;
+  gap: 8px;
+}
+
+.ac-voice-form {
+  display: flex;
+  gap: 6px;
+}
+
+.ac-voice-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+}
+
+.ac-voice-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ac-sample-chip {
+  appearance: none;
+  padding: 3px 9px;
+  border: 1px dashed rgba(0, 0, 0, 0.14);
+  border-radius: 999px;
+  background: transparent;
+  color: #6b7280;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ac-sample-chip:hover {
+  border-color: #0288d1;
+  color: #0288d1;
+}
+
+/* ------------------------------ 拆洗挡风板弹窗（顶层 dialog） --------------------------- */
+.ac-filter-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: #1f2937;
+}
+
+.ac-filter-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.ac-filter-modal {
+  padding: 18px;
+  border-radius: 24px;
+  background: #fff;
+  color: #1f2937;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.35);
+  display: grid;
+  gap: 14px;
+}
+
+.ac-filter-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ac-filter-modal__head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.ac-filter-modal__head p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.ac-filter-mesh {
+  position: relative;
+  height: 180px;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+}
+
+.ac-filter-baffle {
+  position: absolute;
+  bottom: 10px;
+  left: 16px;
+  right: 16px;
+  height: 22px;
+  border-radius: 0 0 12px 12px;
+  border: 1px solid #cbd5e1;
+  background: linear-gradient(to bottom, #ffffff, #e2e8f0);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  color: #64748b;
+}
+
+.ac-filter-grid {
+  position: absolute;
+  inset: 12px 16px 40px;
+  border-radius: 10px;
+  border: 2px solid #94a3b8;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(100, 116, 139, 0.25) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, rgba(100, 116, 139, 0.25) 0 1px, transparent 1px 8px);
+}
+
+.ac-filter-dust-coat {
+  position: absolute;
+  inset: 12px 16px 40px;
+  border-radius: 10px;
+  opacity: var(--ac-filter-dust, 0);
+  background:
+    radial-gradient(circle at 24% 38%, rgba(120, 113, 108, 0.72), transparent 28%),
+    radial-gradient(circle at 68% 58%, rgba(120, 113, 108, 0.78), transparent 32%),
+    radial-gradient(circle at 46% 74%, rgba(120, 113, 108, 0.65), transparent 26%),
+    rgba(168, 162, 158, 0.52);
+  transition: opacity 140ms ease;
+}
+
+.ac-filter-hint {
+  position: relative;
+  z-index: 1;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  font-size: 12px;
+  color: #334155;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+}
+
+.ac-filter-drop {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.9), rgba(56, 189, 248, 0));
+  pointer-events: none;
+  animation: ac-filter-splash 500ms ease-out forwards;
+}
+
+@keyframes ac-filter-splash {
+  from {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+.ac-filter-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* -------------------------------- 暗色模式 ------------------------------- */
+html.dark .ac-panel {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: #1f2329;
+}
+
+html.dark .ac-panel__label {
+  color: #e5e7eb;
+}
+
+html.dark .ac-panel__hint,
+html.dark .ac-ambient-step,
+html.dark .ac-dust-meter {
+  color: #9ca3af;
+}
+
+html.dark .ac-room-pill {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+html.dark .ac-room-pill[data-standby='on'] {
+  background: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+}
+
+html.dark .ac-mini-btn {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #2a2f37;
+  color: #e5e7eb;
+}
+
+html.dark .ac-mini-btn:hover:not(:disabled):not([aria-pressed='true']):not(.ac-mini-btn--primary) {
+  background: #363c46;
+}
+
+html.dark .ac-mini-btn[aria-pressed='true'],
+html.dark .ac-mini-btn--primary {
+  border-color: transparent;
+  background: #0288d1;
+  color: #fff;
+}
+
+html.dark .ac-mini-btn[aria-pressed='true']:hover:not(:disabled),
+html.dark .ac-mini-btn--primary:hover:not(:disabled) {
+  background: #039be5;
+}
+
+html.dark .hot-color .ac-mini-btn[aria-pressed='true'] {
+  background: #fb923c;
+  color: #1c1917;
+}
+
+html.dark .hot-color .ac-mini-btn[aria-pressed='true']:hover:not(:disabled) {
+  background: #fdba74;
+  color: #1c1917;
+}
+
+html.dark .ac-voice-input {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: #15181d;
+  color: #f3f4f6;
+}
+
+html.dark .ac-sample-chip {
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #9ca3af;
+}
+
+html.dark .ac-filter-modal {
+  background: #1f2329;
+  color: #f3f4f6;
+}
+
+html.dark .ac-filter-modal__head p {
+  color: #9ca3af;
+}
+
+html.dark .ac-filter-mesh {
+  border-color: #374151;
+  background: #111827;
+}
+
+html.dark .ac-filter-baffle {
+  border-color: #374151;
+  background: linear-gradient(to bottom, #374151, #1f2937);
+  color: #9ca3af;
+}
+
+html.dark .ac-filter-hint {
+  background: rgba(31, 41, 55, 0.9);
+  color: #e5e7eb;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-mic-pulse,
+  .ac-filter-drop {
+    animation: none;
+  }
+}

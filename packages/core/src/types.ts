@@ -7,6 +7,12 @@ export type AcMode = 'cold' | 'hot'
 export type AcSoundMode = 'normal' | 'sleep' | 'mute'
 
 /**
+ * Sound profile for the indoor unit: `classic` plays the recorded fan audio,
+ * `modern` synthesizes a whisper-quiet modern inverter cross-flow fan sound.
+ */
+export type AcSoundProfile = 'classic' | 'modern'
+
+/**
  * Fan speed (风速). `auto` lets the unit decide: strong at first, quieter
  * once the room settles, with the occasional surge. The fixed speeds hold
  * the airflow and fan sound steady.
@@ -172,9 +178,21 @@ export interface AcAudioController {
   setSoundMode: (mode: AcSoundMode) => void
   /**
    * Follow the fan speed: `auto` keeps the settle / surge cycle, fixed
-   * speeds hold the fan sound at a steady level.
+   * speeds hold the fan sound steady.
    */
   setFanSpeed: (fan: AcFanSpeed) => void
+  /**
+   * Adapt the acoustic filter and subtle operating cues for cool / heat mode.
+   */
+  setMode: (mode: AcMode) => void
+  /**
+   * Switch between active cooling/heating and quiet room-temperature standby airflow.
+   */
+  setStandby: (standby: boolean) => void
+  /**
+   * Switch between the classic recorded fan and the synthesized modern indoor unit sound.
+   */
+  setSoundProfile: (profile: AcSoundProfile) => void
   /**
    * A soft synthesized drop of condensation (#21). Only in the `normal`
    * sound mode and only through Web Audio; otherwise silent.
@@ -194,6 +212,21 @@ export interface CreateAcAudioControllerOptions {
    * @default 'auto'
    */
   fanSpeed?: AcFanSpeed
+  /**
+   * Initial work mode (`cold` / `hot`).
+   * @default 'cold'
+   */
+  mode?: AcMode
+  /**
+   * Whether the unit starts in room-temperature standby airflow.
+   * @default false
+   */
+  standby?: boolean
+  /**
+   * Indoor unit acoustic profile (`classic` / `modern`).
+   * @default 'classic'
+   */
+  soundProfile?: AcSoundProfile
   /**
    * Play through the Web Audio API for a gapless loop and smooth fades.
    * Falls back to the `<audio>` elements when the API is missing or the

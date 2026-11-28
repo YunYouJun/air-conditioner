@@ -1,4 +1,4 @@
-import type { AcRemoteCommand } from '@yunlefun-home/air-conditioner-core'
+import type { AcRemoteCommand, AcSoundProfile } from '@yunlefun-home/air-conditioner-core'
 import { nextAcSoundMode } from '@yunlefun-home/air-conditioner-core'
 
 import React, { useEffect, useLayoutEffect, useRef } from 'react'
@@ -32,7 +32,11 @@ const RemoteControl: React.FC<{
    * 遥控器悬浮窗：遥控器画到这个窗口里（音频元素仍留在页面上，声音照常）。
    */
   floating?: Window | null
-}> = ({ acSound = true, floating }) => {
+  /** 室温已达标进入待机送风（#53） */
+  standby?: boolean
+  /** 室内机音效风格（#47） */
+  soundProfile?: AcSoundProfile
+}> = ({ acSound = true, floating, standby = false, soundProfile = 'classic' }) => {
   const { toggleStatus, toggleMode, cycleSound, toggleSwing, cycleFan } = useAc()
   const { state: ac } = useAcCtx()
   const { state: toast } = useToastCtx()
@@ -45,18 +49,18 @@ const RemoteControl: React.FC<{
 
   // 绘制完成后立刻解码。useLayoutEffect 赶在用户能按下之前，click 里就可以直接播 buffer。
   useLayoutEffect(() => {
-    getAudioController(sound, fan)
-  }, [sound, fan])
+    getAudioController({ soundMode: sound, fanSpeed: fan, mode: ac.mode, standby, soundProfile })
+  }, [sound, fan, ac.mode, standby, soundProfile])
 
   // 同步声音模式：包括页面加载时恢复的状态，以及独立遥控器在其他标签页的修改
   useEffect(() => {
-    getAudioController(sound, fan).setSoundMode(sound)
-  }, [sound, fan])
+    getAudioController({ soundMode: sound, fanSpeed: fan, mode: ac.mode, standby, soundProfile }).setSoundMode(sound)
+  }, [sound, fan, ac.mode, standby, soundProfile])
 
   // 风声跟随风速（含独立遥控器在其他标签页的修改）
   useEffect(() => {
-    getAudioController(sound, fan).setFanSpeed(fan)
-  }, [sound, fan])
+    getAudioController({ soundMode: sound, fanSpeed: fan, mode: ac.mode, standby, soundProfile }).setFanSpeed(fan)
+  }, [sound, fan, ac.mode, standby, soundProfile])
 
   // 开关机声跟随状态变化，而不是跟随按键：独立遥控器在其他标签页开关空调时，
   // 主页面通过 storage 事件收到新状态，也能及时启动或停止声音
@@ -65,9 +69,17 @@ const RemoteControl: React.FC<{
     if (previousStatus.current === ac.status)
       return
     if (acSound)
-      getAudioController(sound).toggleStatusAudio(previousStatus.current)
+      getAudioController({ soundMode: sound, fanSpeed: fan, mode: ac.mode, standby, soundProfile }).toggleStatusAudio(previousStatus.current)
     previousStatus.current = ac.status
-  }, [ac.status, acSound, sound])
+  }, [ac.status, acSound, sound, fan, ac.mode, standby, soundProfile])
+
+  // 同步制冷/制热声学滤波、室温待机风声、以及经典/现代室内机风声（#53 / #47）
+  useEffect(() => {
+    const controller = getAudioController({ soundMode: sound, fanSpeed: fan, mode: ac.mode, standby, soundProfile })
+    controller.setMode(ac.mode)
+    controller.setStandby(ac.status ? standby : false)
+    controller.setSoundProfile(soundProfile)
+  }, [ac.status, sound, fan, ac.mode, standby, soundProfile])
 
   const actions: Record<AcRemoteCommand, () => void> = {
     power: toggleStatus,

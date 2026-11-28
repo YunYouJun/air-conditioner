@@ -1,4 +1,4 @@
-import type { AcFanSpeed, AcLimits, AcMode, AcSoundMode, AcState } from './types'
+import type { AcFanSpeed, AcLimits, AcMode, AcSoundMode, AcSoundProfile, AcState } from './types'
 
 export const acStorageKey = 'ac:state'
 
@@ -43,6 +43,20 @@ export const defaultAcState: AcState = {
   sound: 'normal',
   swing: false,
   fan: 'auto',
+}
+
+/**
+ * 室内机音效风格：`classic` 为经典风声，`modern` 为更柔和的静音室内机合成风声。
+ */
+export const acSoundProfiles: readonly AcSoundProfile[] = ['classic', 'modern']
+
+export const acSoundProfileLabels: Record<AcSoundProfile, string> = {
+  classic: '经典风声',
+  modern: '静音室内机',
+}
+
+export function isAcSoundProfile(value: unknown): value is AcSoundProfile {
+  return acSoundProfiles.includes(value as AcSoundProfile)
 }
 
 /**
@@ -145,6 +159,8 @@ export const soundTimings = {
   settleRampMs: 20_000,
   /** 达标后的安静风声 */
   settleLevel: 0.5,
+  /** 室温已达设定值时进入待机的轻柔风声 */
+  standbyLevel: 0.22,
   /** 室温回升、压缩机重新发力时的风声 */
   surgeLevel: 0.85,
   /** 两次发力之间安静运行的时长范围 */

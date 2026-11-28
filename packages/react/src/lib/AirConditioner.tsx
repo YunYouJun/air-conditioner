@@ -1,10 +1,12 @@
-import type { AcState } from '@yunlefun-home/air-conditioner-core'
+import type { AcAirflowDirection, AcState } from '@yunlefun-home/air-conditioner-core'
 import type { CSSProperties, ReactNode } from 'react'
-import { acModeIcons, acShellSize, defaultAcState, getAcCondensationStyle } from '@yunlefun-home/air-conditioner-core'
+import { acModeIcons, acShellSize, defaultAcState, getAcCondensationStyle, getAcDustStage } from '@yunlefun-home/air-conditioner-core'
 import { useRef, useState } from 'react'
 import { useOptionalAirConditionerState } from './context'
 import { EnergyLabel } from './EnergyLabel'
 import { useAcScale, useAcTilt } from './useAcScale'
+
+export type AcUnitStyle = 'wall' | 'tower' | 'central'
 
 export interface AirConditionerProps extends Partial<AcState> {
   /** Logo 的替代文字 / 链接标题 */
@@ -23,6 +25,22 @@ export interface AirConditionerProps extends Partial<AcState> {
    * @default 'compact'
    */
   size?: keyof typeof acShellSize
+  /** 2D 机身款式：挂机 / 柜机 / 中央空调（#47 / #147） */
+  unitStyle?: AcUnitStyle
+  /** 出风方向（#35） */
+  airflowDirection?: AcAirflowDirection
+  /** 是否开启加湿（#35） */
+  humidify?: boolean
+  /** 是否正在 56°C 高温除螨自清洁（#35） */
+  miteRemoval?: boolean
+  /** 是否处于室温达标待机送风（#53） */
+  standby?: boolean
+  /** 当前虚拟室温（#53 / #35） */
+  roomTemperature?: number
+  /** 挡风板 / 滤网积灰程度 0–100（#82） */
+  dustLevel?: number
+  /** 点击「需洗滤网」徽标时打开拆洗面板（#82） */
+  onCleanPromptClick?: () => void
   /** 额外贴在机身上的内容（例如宣传贴纸），按机身坐标绝对定位 */
   children?: ReactNode
 }
@@ -69,6 +87,15 @@ export function AirConditioner(props: AirConditionerProps = {}) {
 
   const direction = useChangeDirection(temperature)
   const modeChanged = useHasChanged(mode)
+  const unitStyle = props.unitStyle ?? 'wall'
+  const airflowDirection = props.airflowDirection ?? 'auto'
+  const roomTemp = typeof props.roomTemperature === 'number' && Number.isFinite(props.roomTemperature)
+    ? props.roomTemperature
+    : undefined
+  const dustLevel = typeof props.dustLevel === 'number' && Number.isFinite(props.dustLevel)
+    ? Math.min(100, Math.max(0, props.dustLevel))
+    : undefined
+  const dustStage = dustLevel !== undefined ? getAcDustStage(dustLevel) : 'clean'
   const unitRef = useRef<HTMLDivElement>(null)
   const scale = useAcScale(unitRef, acShellSize[size].width)
   const [tiltX, tiltY] = useAcTilt(unitRef)
@@ -85,12 +112,19 @@ export function AirConditioner(props: AirConditionerProps = {}) {
       data-drip={condensation.drip}
       data-mist={condensation.mist > 0 ? 'on' : 'off'}
       data-size={size === 'compact' ? undefined : size}
+      data-unit-style={unitStyle !== 'wall' ? unitStyle : undefined}
+      data-direction={airflowDirection !== 'auto' ? airflowDirection : undefined}
+      data-humidify={props.humidify ? 'on' : undefined}
+      data-mite={props.miteRemoval ? 'on' : undefined}
+      data-standby={props.standby ? 'on' : undefined}
+      data-dust={dustStage !== 'clean' ? dustStage : undefined}
       style={{
         '--acw-scale': scale,
         '--acw-tilt-x': `${tiltX}deg`,
         '--acw-tilt-y': `${tiltY}deg`,
         '--acw-mist': condensation.mist,
         '--acw-drip-cycle': condensation.dripCycle,
+        ...(dustLevel ? { '--acw-dust': (dustLevel / 100).toFixed(2) } : {}),
       } as CSSProperties}
     >
       <div className="acw-shell">
@@ -98,17 +132,31 @@ export function AirConditioner(props: AirConditionerProps = {}) {
         {showEnergyLabel && <EnergyLabel />}
 
         {/* 显示屏（仅开机时显示）；key 变化会重新挂载，从而重播切换动画 */}
-        <div className="acw-display" aria-live="polite">
-          <div className="acw-display-mode">
-            <span key={mode} className="acw-mode-icon" data-animate={modeChanged || undefined}>{acModeIcons[mode]}</span>
+        <div className="acw-display">
+          <div className="acw-display-live" aria-live="polite">
+            <div className="acw-display-mode">
+              <span key={mode} className="acw-mode-icon" data-animate={modeChanged || undefined}>{acModeIcons[mode]}</span>
+              {props.miteRemoval && status && <span className="acw-mite-tag">56°C 除螨</span>}
+            </div>
+            <div className="acw-display-temp">
+              <span className="acw-readout">
+                <span key={temperature} className="acw-digit acw-temperature" data-dir={direction}>{temperature}</span>
+                <small className="acw-digit">°C</small>
+              </span>
+              <span className="acw-digit acw-selftest" aria-hidden="true">88</span>
+            </div>
           </div>
-          <div className="acw-display-temp">
-            <span className="acw-readout">
-              <span key={temperature} className="acw-digit acw-temperature" data-dir={direction}>{temperature}</span>
-              <small className="acw-digit">°C</small>
-            </span>
-            <span className="acw-digit acw-selftest" aria-hidden="true">88</span>
-          </div>
+          {roomTemp !== undefined && (
+            <div className="acw-room-readout">
+              {props.standby && <span className="acw-standby-badge">待机</span>}
+              <span>
+                室温
+                {' '}
+                {roomTemp.toFixed(1)}
+                °C
+              </span>
+            </div>
+          )}
         </div>
 
         {/* 中央 Logo */}
@@ -128,6 +176,17 @@ export function AirConditioner(props: AirConditionerProps = {}) {
         <div className="acw-vent" aria-hidden="true" />
         <div className="acw-louver" aria-hidden="true" />
 
+        {/* 柜机百叶 / 中央空调线性格栅 */}
+        {(unitStyle === 'tower' || unitStyle === 'central') && (
+          <div className="acw-style-vanes" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+        )}
+
         {/* 雾气与冷凝水（制冷时） */}
         <div className="acw-mist" aria-hidden="true">
           <i />
@@ -137,6 +196,23 @@ export function AirConditioner(props: AirConditionerProps = {}) {
           <i />
         </div>
         <span className="acw-drip" aria-hidden="true" onAnimationIteration={props.onDrip} />
+
+        {/* 加湿水雾 / 高温除螨光晕 / 积灰质感 */}
+        {props.humidify && status && (
+          <div className="acw-humidify" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+        )}
+        {props.miteRemoval && status && <div className="acw-mite-glow" aria-hidden="true" />}
+        {dustStage !== 'clean' && <div className="acw-dust-layer" aria-hidden="true" />}
+        {dustStage === 'heavy' && props.onCleanPromptClick && (
+          <button type="button" className="acw-dust-badge" onClick={props.onCleanPromptClick}>
+            需洗滤网
+          </button>
+        )}
 
         {/* 状态指示灯 */}
         <span className="acw-led" aria-label={status ? 'on' : 'off'} />

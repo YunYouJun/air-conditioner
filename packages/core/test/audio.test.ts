@@ -578,3 +578,195 @@ describe('drip', () => {
     controller.dispose()
   })
 })
+
+// #53 & #47
+describe('mode acoustics, standby airflow, and modern indoor profile', () => {
+  it('adjusts lowpass filter frequency for cold, hot, and standby, and triggers mode cues', async () => {
+    vi.useFakeTimers()
+    const fake = fakeAudioContext()
+    const filters: { type: string, frequency: ReturnType<typeof fakeParam>, connect: ReturnType<typeof vi.fn> }[] = []
+    const oscillators: { type: string, frequency: ReturnType<typeof fakeParam>, start: ReturnType<typeof vi.fn>, stop: ReturnType<typeof vi.fn> }[] = []
+    Object.assign(fake.context, {
+      createBiquadFilter() {
+        const node = { type: 'lowpass', frequency: fakeParam(350), connect: vi.fn() }
+        filters.push(node)
+        return node
+      },
+      createOscillator() {
+        const node = { type: 'sine', frequency: fakeParam(), connect: vi.fn(), start: vi.fn(), stop: vi.fn(), onended: null }
+        oscillators.push(node)
+        return node
+      },
+    })
+
+    const controller = createAcAudioController(fakeElements(), webOptions(fake))
+    controller.toggleStatusAudio(false)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(filters[0].frequency.value).toBe(2600)
+
+    // Cold startup settles into compressor hum after startDelayMs
+    await vi.advanceTimersByTimeAsync(soundTimings.startDelayMs)
+    expect(oscillators).toHaveLength(1)
+    expect(oscillators[0].frequency.setValueAtTime).toHaveBeenCalledWith(96, expect.any(Number))
+
+    // Switching to hot warms the filter and emits thermal expansion tick
+    controller.setMode('hot')
+    expect(filters[0].frequency.setTargetAtTime).toHaveBeenLastCalledWith(1150, expect.any(Number), expect.any(Number))
+    expect(oscillators).toHaveLength(2)
+    expect(oscillators[1].frequency.setValueAtTime).toHaveBeenCalledWith(1900, expect.any(Number))
+
+    // Entering standby lowers fan level and closes filter down
+    controller.setStandby(true)
+    expect(filters[0].frequency.setTargetAtTime).toHaveBeenLastCalledWith(720, expect.any(Number), expect.any(Number))
+
+    controller.dispose()
+    vi.useRealTimers()
+  })
+
+  it('synthesizes a modern indoor unit buffer without external work audio', async () => {
+    vi.useFakeTimers()
+    const fake = fakeAudioContext()
+    const channelData = new Float32Array(44100 * 4)
+    Object.assign(fake.context, {
+      sampleRate: 44100,
+      createBuffer: vi.fn((_channels: number, length: number) => ({
+        duration: length / 44100,
+        getChannelData: () => channelData,
+      })),
+    })
+
+    const controller = createAcAudioController(fakeElements(), {
+      ...webOptions(fake),
+      soundProfile: 'modern',
+    })
+    controller.resumeFan()
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(fake.sources).toHaveLength(1)
+    expect(fake.sources[0].buffer?.duration).toBe(4)
+    // Non-zero synthesized pink noise signal
+    expect(channelData.some(sample => sample !== 0)).toBe(true)
+
+    controller.dispose()
+    vi.useRealTimers()
+  })
+
+  it('falls back to <audio> when switching modern -> classic and recorded work buffer failed to decode', async () => {
+    vi.useFakeTimers()
+    const fake = fakeAudioContext()
+    fake.context.decodeAudioData.mockImplementation(async (data: ArrayBuffer) => {
+      const name = new TextDecoder().decode(data)
+      if (name.includes('fan'))
+        throw new Error('decode failed')
+      return { name, duration: name.includes('work') ? 9 : 0.3 }
+    })
+    const channelData = new Float32Array(44100 * 4)
+    Object.assign(fake.context, {
+      sampleRate: 44100,
+      createBuffer: vi.fn((_channels: number, length: number) => ({
+        duration: length / 44100,
+        getChannelData: () => channelData,
+      })),
+    })
+
+    const elements = fakeElements()
+    const controller = createAcAudioController(elements, {
+      ...webOptions(fake),
+      soundProfile: 'modern',
+    })
+    controller.resumeFan()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fake.sources).toHaveLength(1)
+    expect(elements.work.play).not.toHaveBeenCalled()
+
+    // Switching back to classic with missing classic buffer falls back to <audio> instead of silence
+    controller.setSoundProfile('classic')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(elements.work.play).toHaveBeenCalledTimes(1)
+
+    controller.dispose()
+    vi.useRealTimers()
+  })
+
+  it('cancels delayed hot thermal ticks across hot -> cold -> hot and stops cue oscillators on standby/off', async () => {
+    vi.useFakeTimers()
+    const fake = fakeAudioContext()
+    const oscillators: { type: string, frequency: ReturnType<typeof fakeParam>, start: ReturnType<typeof vi.fn>, stop: ReturnType<typeof vi.fn>, disconnect: ReturnType<typeof vi.fn>, onended: null | (() => void) }[] = []
+    Object.assign(fake.context, {
+      createOscillator() {
+        const node = { type: 'sine', frequency: fakeParam(), connect: vi.fn(), disconnect: vi.fn(), start: vi.fn(), stop: vi.fn(), onended: null }
+        oscillators.push(node)
+        return node
+      },
+    })
+
+    const controller = createAcAudioController(fakeElements(), { ...webOptions(fake), mode: 'hot' })
+    controller.resumeFan()
+    await vi.advanceTimersByTimeAsync(0)
+
+    controller.setMode('cold')
+    expect(oscillators).toHaveLength(1) // cold compressor hum
+    const hum = oscillators[0]
+
+    // Wait 1s, switch to hot (schedules delayed tick at +6s), then quickly switch cold -> hot
+    await vi.advanceTimersByTimeAsync(1000)
+    controller.setMode('hot')
+    expect(hum.stop).toHaveBeenLastCalledWith()
+    expect(oscillators).toHaveLength(2) // first hot tick
+
+    await vi.advanceTimersByTimeAsync(2000)
+    controller.setMode('cold')
+    await vi.advanceTimersByTimeAsync(500)
+    controller.setMode('hot')
+    expect(oscillators).toHaveLength(4) // 1 hum + 1 hot + 1 hum + 1 hot
+
+    // Advance 4s: old delayed tick from first hot must NOT fire; new delayed tick fires at +6s
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(oscillators).toHaveLength(4)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(oscillators).toHaveLength(5)
+
+    controller.dispose()
+    vi.useRealTimers()
+  })
+
+  it('switches immediately to synthesized modern audio when selected during fallback startup delay', async () => {
+    vi.useFakeTimers()
+    const fake = fakeAudioContext()
+    fake.context.decodeAudioData.mockImplementation(async (data: ArrayBuffer) => {
+      const name = new TextDecoder().decode(data)
+      if (name.includes('fan'))
+        throw new Error('decode failed')
+      return { name, duration: name.includes('work') ? 9 : 0.3 }
+    })
+    const channelData = new Float32Array(44100 * 4)
+    Object.assign(fake.context, {
+      sampleRate: 44100,
+      createBuffer: vi.fn((_channels: number, length: number) => ({
+        duration: length / 44100,
+        getChannelData: () => channelData,
+      })),
+    })
+
+    const elements = fakeElements()
+    const controller = createAcAudioController(elements, { ...webOptions(fake), soundProfile: 'classic' })
+    controller.toggleStatusAudio(false)
+    await vi.advanceTimersByTimeAsync(0)
+
+    // Currently in 8s fallback startup delay (elements.start played, elements.work not yet played)
+    expect(elements.start.play).toHaveBeenCalledTimes(1)
+    expect(elements.work.play).not.toHaveBeenCalled()
+
+    controller.setSoundProfile('modern')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fake.sources).toHaveLength(1)
+    expect(fake.sources[0].buffer?.duration).toBe(4)
+
+    // Advancing past startDelayMs must NOT start the cancelled fallback work element
+    await vi.advanceTimersByTimeAsync(soundTimings.startDelayMs)
+    expect(elements.work.play).not.toHaveBeenCalled()
+
+    controller.dispose()
+    vi.useRealTimers()
+  })
+})

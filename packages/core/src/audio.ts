@@ -3,7 +3,9 @@ import type {
   AcAudioElement,
   AcAudioElements,
   AcFanSpeed,
+  AcMode,
   AcSoundMode,
+  AcSoundProfile,
   CreateAcAudioControllerOptions,
 } from './types'
 import { acFanSoundLevels, acSoundVolumes, soundTimings } from './constants'
@@ -16,8 +18,10 @@ interface WebEngine {
   /** 总音量，跟随声音模式 */
   master: GainNode
   buffers: Partial<Record<SoundName, AudioBuffer>>
-  /** 启动声与风声都解码成功时为 true */
-  ready: Promise<boolean>
+  /** 合成的现代静音室内机风声（#47），按需生成一次 */
+  modernWork?: AudioBuffer
+  /** 全部资源尝试解码完成（成功与否由 `isProfileReady` 按当前风声风格检查） */
+  decodeDone: Promise<void>
 }
 
 /**
@@ -27,7 +31,10 @@ interface WebRun {
   output: GainNode
   /** 风声相对音量（达标后变小、压缩机发力时变大） */
   fan: GainNode
-  sources: Set<AudioBufferSourceNode>
+  /** 冷 / 热 / 待机声学滤波（#53） */
+  filter?: BiquadFilterNode
+  sources: Set<AudioScheduledSourceNode>
+  cueSources: Set<AudioScheduledSourceNode>
 }
 
 /** Web Audio 资源迟迟没加载好时，本次开机先用 `<audio>` 播放 */
@@ -80,6 +87,136 @@ function playDrip(context: AudioContext, output: AudioNode) {
   oscillator.start(start)
   oscillator.stop(start + 0.18)
   oscillator.onended = () => gain.disconnect()
+}
+
+/**
+ * 制冷压缩机介入时的低沉嗡鸣（#53）：96 Hz 正弦波轻柔淡入淡出，模拟压缩机启动感。
+ */
+function playCompressorHum(
+  context: AudioContext,
+  output: AudioNode,
+  register?: (source: AudioScheduledSourceNode, cleanup: () => void) => void,
+) {
+  if (typeof context.createOscillator !== 'function')
+    return
+  try {
+    const start = context.currentTime
+    const oscillator = context.createOscillator()
+    const gain = context.createGain()
+    oscillator.type = 'sine'
+    oscillator.frequency.setValueAtTime(96, start)
+    gain.gain.setValueAtTime(0.0001, start)
+    gain.gain.exponentialRampToValueAtTime(0.024, start + 0.8)
+    gain.gain.setValueAtTime(0.024, start + 2.2)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 3.2)
+    oscillator.connect(gain)
+    gain.connect(output)
+    oscillator.start(start)
+    oscillator.stop(start + 3.25)
+    if (register)
+      register(oscillator, () => gain.disconnect())
+    else
+      oscillator.onended = () => gain.disconnect()
+  }
+  catch {
+    // 环境不支持时忽略
+  }
+}
+
+/**
+ * 制热初期电阻丝与外壳热胀的轻微「咔哒」声（#53）。
+ */
+function playThermalTick(
+  context: AudioContext,
+  output: AudioNode,
+  register?: (source: AudioScheduledSourceNode, cleanup: () => void) => void,
+) {
+  if (typeof context.createOscillator !== 'function')
+    return
+  try {
+    const start = context.currentTime
+    const oscillator = context.createOscillator()
+    const gain = context.createGain()
+    oscillator.type = 'triangle'
+    oscillator.frequency.setValueAtTime(1900, start)
+    oscillator.frequency.exponentialRampToValueAtTime(850, start + 0.022)
+    gain.gain.setValueAtTime(0.0001, start)
+    gain.gain.exponentialRampToValueAtTime(0.045, start + 0.002)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.03)
+    oscillator.connect(gain)
+    gain.connect(output)
+    oscillator.start(start)
+    oscillator.stop(start + 0.035)
+    if (register)
+      register(oscillator, () => gain.disconnect())
+    else
+      oscillator.onended = () => gain.disconnect()
+  }
+  catch {
+    // 环境不支持时忽略
+  }
+}
+
+/**
+ * 合成现代变频静音室内机风声（#47）：Paul Kellet 7 阶粉红噪声 + 低通平滑 + 首尾交叉淡化。
+ */
+function createModernFanBuffer(context: AudioContext): AudioBuffer | undefined {
+  if (typeof context.createBuffer !== 'function')
+    return undefined
+  try {
+    const sampleRate = context.sampleRate || 44100
+    const durationSec = 4
+    const length = Math.max(1024, Math.floor(sampleRate * durationSec))
+    const buffer = context.createBuffer(1, length, sampleRate)
+    const data = buffer.getChannelData(0)
+
+    let b0 = 0
+    let b1 = 0
+    let b2 = 0
+    let b3 = 0
+    let b4 = 0
+    let b5 = 0
+    let b6 = 0
+    let smooth = 0
+    let seed = 0x12345678
+
+    for (let i = 0; i < length; i++) {
+      // 确定性伪随机，避免噪声起跳不一致
+      seed = (seed * 1664525 + 1013904223) | 0
+      const white = (seed / 0x80000000)
+      b0 = 0.99886 * b0 + white * 0.0555179
+      b1 = 0.99332 * b1 + white * 0.0750759
+      b2 = 0.96900 * b2 + white * 0.1538520
+      b3 = 0.86650 * b3 + white * 0.3104856
+      b4 = 0.55000 * b4 + white * 0.5329522
+      b5 = -0.7616 * b5 - white * 0.0168980
+      const pink = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362
+      b6 = white * 0.115926
+      // 柔和的贯流风轮气流滤波
+      smooth = smooth * 0.82 + pink * 0.18
+      data[i] = Math.max(-0.8, Math.min(0.8, smooth * 0.045))
+    }
+
+    // 首尾交叉淡化，循环无接缝
+    const fadeSamples = Math.min(Math.floor(sampleRate * 0.2), Math.floor(length / 4))
+    for (let i = 0; i < fadeSamples; i++) {
+      const t = i / fadeSamples
+      const head = data[i]
+      const tail = data[length - fadeSamples + i]
+      data[i] = head * t + tail * (1 - t)
+    }
+
+    return buffer
+  }
+  catch {
+    return undefined
+  }
+}
+
+function filterFrequency(mode: AcMode, standby: boolean): number {
+  if (standby)
+    return 720
+  return mode === 'hot' ? 1150 : 2600
 }
 
 /**
@@ -188,10 +325,15 @@ export function createAcAudioController(
   const random = options.random ?? Math.random
   let soundMode: AcSoundMode = options.soundMode ?? 'normal'
   let fanSpeed: AcFanSpeed = options.fanSpeed ?? 'auto'
+  let mode: AcMode = options.mode ?? 'cold'
+  let standby = options.standby ?? false
+  let soundProfile: AcSoundProfile = options.soundProfile ?? 'classic'
   /** 开机后风声循环已经接上（启动声结束） */
   let fanRunning = false
   /** 每次重启「达标 / 发力」循环自增，丢弃旧循环的回调 */
   let fanCycle = 0
+  /** 每次切换模式、待机或开关机自增，丢弃并停掉旧的模式提示音 */
+  let cueCycle = 0
   /** undefined：尚未尝试；null：不可用 */
   let engine: WebEngine | null | undefined
   let run: WebRun | undefined
@@ -206,6 +348,7 @@ export function createAcAudioController(
   /** `<audio>` 播放时的风声相对音量 */
   let fallbackFanLevel = 1
   let fallbackTween: ReturnType<typeof setInterval> | undefined
+  let fallbackActive = false
 
   function later(callback: () => void, delayMs: number) {
     const timer = setTimeout(() => {
@@ -322,10 +465,10 @@ export function createAcAudioController(
         }
       }
       // 三份一起下。beep() 只看 buffers.beep，不等风声解码结束。
-      const ready = Promise.all((['beep', 'start', 'work'] as const).map(decode))
-        .then(() => Boolean(buffers.start && buffers.work))
+      const modernWork = createModernFanBuffer(context)
+      const decodeDone = Promise.all((['beep', 'start', 'work'] as const).map(decode)).then(() => {})
 
-      return { context, master, buffers, ready }
+      return { context, master, buffers, modernWork, decodeDone }
     }
     catch {
       return null
@@ -356,9 +499,16 @@ export function createAcAudioController(
     }
   }
 
-  function waitReady(web: WebEngine): Promise<boolean> {
+  function isProfileReady(web: WebEngine, withStart: boolean): boolean {
+    const hasWork = soundProfile === 'modern' ? Boolean(web.modernWork) : Boolean(web.buffers.work)
+    return hasWork && (!withStart || Boolean(web.buffers.start))
+  }
+
+  function waitReady(web: WebEngine, withStart = true): Promise<boolean> {
+    if (isProfileReady(web, withStart))
+      return Promise.resolve(true)
     return Promise.race([
-      web.ready,
+      web.decodeDone.then(() => isProfileReady(web, withStart)),
       new Promise<boolean>(resolve => setTimeout(resolve, readyTimeoutMs, false)),
     ])
   }
@@ -371,11 +521,12 @@ export function createAcAudioController(
     return source
   }
 
-  function track(target: WebRun, source: AudioBufferSourceNode, cleanup?: () => void) {
+  function track(target: WebRun, source: AudioScheduledSourceNode, cleanup?: () => void) {
     target.sources.add(source)
     source.onended = () => {
       target.sources.delete(source)
-      source.disconnect()
+      target.cueSources.delete(source)
+      source.disconnect?.()
       cleanup?.()
     }
   }
@@ -384,7 +535,9 @@ export function createAcAudioController(
    * 排一段风声，并在它结束前交叉淡化接上下一段。
    */
   function loopFan(web: WebEngine, target: WebRun, when: number) {
-    const buffer = web.buffers.work!
+    const buffer = soundProfile === 'modern' && web.modernWork ? web.modernWork : web.buffers.work
+    if (!buffer)
+      return
     const crossfade = Math.min(soundTimings.loopCrossfadeMs / 1000, buffer.duration / 2)
     const gain = web.context.createGain()
     gain.gain.value = 0
@@ -416,21 +569,59 @@ export function createAcAudioController(
     }
   }
 
-  /** 风声循环刚接上时的音量：自动风速从满音量开始，固定风速保持各自的音量。 */
+  /** 风声循环刚接上时的音量：待机为最轻送风，自动风速从满音量开始，固定风速保持各自的音量。 */
   function initialFanLevel() {
+    if (standby)
+      return soundTimings.standbyLevel
     return fanSpeed === 'auto' ? 1 : acFanSoundLevels[fanSpeed]
+  }
+
+  function cancelModeCues(target?: WebRun) {
+    cueCycle++
+    if (!target)
+      return
+    target.cueSources.forEach((source) => {
+      try {
+        source.stop()
+      }
+      catch {
+        // 已停止的音源
+      }
+    })
+    target.cueSources.clear()
+  }
+
+  function playModeCue(web: WebEngine, target: WebRun) {
+    cancelModeCues(target)
+    if (standby || soundMode !== 'normal' || web.context.state !== 'running')
+      return
+    const cycle = cueCycle
+    const registerCue = (source: AudioScheduledSourceNode, cleanup: () => void) => {
+      target.cueSources.add(source)
+      track(target, source, cleanup)
+    }
+    if (mode === 'cold') {
+      playCompressorHum(web.context, target.output, registerCue)
+    }
+    else {
+      playThermalTick(web.context, target.output, registerCue)
+      later(() => {
+        if (cycle === cueCycle && run === target && !standby && mode === 'hot' && soundMode === 'normal' && web.context.state === 'running')
+          playThermalTick(web.context, target.output, registerCue)
+      }, 6000)
+    }
   }
 
   /**
    * 自动风速：室温达标后风声变小；之后不定时随压缩机发力变大，再回落。
-   * 固定风速不走这个循环。
+   * 固定风速与待机送风不走这个循环。
    */
   function startFanCycle() {
     fanRunning = true
     const cycle = ++fanCycle
-    if (fanSpeed !== 'auto')
+    if (standby || fanSpeed !== 'auto')
       return
-    const current = () => cycle === fanCycle && fanSpeed === 'auto'
+    const current = () => cycle === fanCycle && fanSpeed === 'auto' && !standby
     const quiet = () => {
       later(() => {
         if (!current())
@@ -458,15 +649,30 @@ export function createAcAudioController(
     output.connect(web.master)
     const fan = web.context.createGain()
     fan.gain.value = initialFanLevel()
-    fan.connect(output)
-    const target: WebRun = { output, fan, sources: new Set() }
+    let filter: BiquadFilterNode | undefined
+    if (typeof web.context.createBiquadFilter === 'function') {
+      filter = web.context.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.value = filterFrequency(mode, standby)
+      fan.connect(filter)
+      filter.connect(output)
+    }
+    else {
+      fan.connect(output)
+    }
+    const target: WebRun = { output, fan, filter, sources: new Set(), cueSources: new Set() }
     run = target
 
     const now = web.context.currentTime
-    if (withStart) {
-      track(target, playBuffer(web, web.buffers.start!, output, now))
+    if (withStart && web.buffers.start) {
+      track(target, playBuffer(web, web.buffers.start, output, now))
       loopFan(web, target, now + soundTimings.startDelayMs / 1000)
-      later(startFanCycle, soundTimings.startDelayMs)
+      later(() => {
+        if (run !== target)
+          return
+        startFanCycle()
+        playModeCue(web, target)
+      }, soundTimings.startDelayMs)
     }
     else {
       loopFan(web, target, now)
@@ -498,6 +704,7 @@ export function createAcAudioController(
   }
 
   function startFallback(withStart = true) {
+    fallbackActive = true
     const { start, work } = elements
     stopElement(work)
 
@@ -534,7 +741,9 @@ export function createAcAudioController(
   function powerOn(withStart = true) {
     const id = ++session
     fanRunning = false
+    fallbackActive = false
     fanCycle++
+    cueCycle++
     clearTimers()
     // 上次关机的淡出若还没结束，别让它停掉这次的风声
     cancelFallbackTween()
@@ -548,7 +757,7 @@ export function createAcAudioController(
     }
 
     resume(web)
-    void waitReady(web).then((ok) => {
+    void waitReady(web, withStart).then((ok) => {
       if (id !== session)
         return
       if (ok)
@@ -561,7 +770,9 @@ export function createAcAudioController(
   function powerOff() {
     session++
     fanRunning = false
+    fallbackActive = false
     fanCycle++
+    cueCycle++
     clearTimers()
     stopWeb(soundTimings.stopFadeMs)
     stopFallback(soundTimings.stopFadeMs)
@@ -644,16 +855,64 @@ export function createAcAudioController(
       }
       if (fan === 'auto') {
         // Back to automatic: blow strongly, then settle as usual.
-        setFanLevel(1, soundTimings.loopCrossfadeMs)
+        if (!standby)
+          setFanLevel(1, soundTimings.loopCrossfadeMs)
         startFanCycle()
       }
       else {
         fanCycle++
-        setFanLevel(acFanSoundLevels[fan], soundTimings.loopCrossfadeMs)
+        if (!standby)
+          setFanLevel(acFanSoundLevels[fan], soundTimings.loopCrossfadeMs)
       }
+    },
+    setMode(nextMode: AcMode) {
+      if (nextMode === mode)
+        return
+      mode = nextMode
+      if (run?.filter && engine)
+        run.filter.frequency.setTargetAtTime(filterFrequency(mode, standby), engine.context.currentTime, 0.15)
+      if (fanRunning && run && engine && !standby)
+        playModeCue(engine, run)
+      else
+        cancelModeCues(run)
+    },
+    setStandby(nextStandby: boolean) {
+      if (nextStandby === standby)
+        return
+      standby = nextStandby
+      if (run?.filter && engine)
+        run.filter.frequency.setTargetAtTime(filterFrequency(mode, standby), engine.context.currentTime, 0.25)
+      if (!fanRunning) {
+        cancelModeCues(run)
+        if (run)
+          run.fan.gain.value = initialFanLevel()
+        return
+      }
+      if (standby) {
+        fanCycle++
+        cancelModeCues(run)
+        setFanLevel(soundTimings.standbyLevel, soundTimings.loopCrossfadeMs)
+      }
+      else {
+        setFanLevel(initialFanLevel(), soundTimings.loopCrossfadeMs)
+        if (run && engine)
+          playModeCue(engine, run)
+        if (fanSpeed === 'auto')
+          startFanCycle()
+      }
+    },
+    setSoundProfile(profile: AcSoundProfile) {
+      if (profile === soundProfile)
+        return
+      soundProfile = profile
+      // 正在运行（包括经典解码失败回退期切到现代静音）平滑重连
+      if (run || fanRunning || fallbackActive)
+        powerOn(false)
     },
     dispose() {
       session++
+      cueCycle++
+      fallbackActive = false
       clearTimers()
       cancelFallbackTween()
       stopWeb(0)

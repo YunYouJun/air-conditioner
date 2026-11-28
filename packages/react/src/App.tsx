@@ -4,6 +4,7 @@ import Copyright from '~/components/layouts/Copyright'
 import pkg from '../package.json'
 
 import './App.scss'
+import './styles/features.scss'
 
 /**
  * 控制台输出信息

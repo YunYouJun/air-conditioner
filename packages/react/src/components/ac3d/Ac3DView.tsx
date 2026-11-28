@@ -61,10 +61,10 @@ const Ac3DView: React.FC<Ac3DViewProps> = (props) => {
     }
   }, [])
 
-  const { status, mode, temperature, swing, fan } = state
+  const { status, mode, temperature, swing, fan, direction } = state
   useEffect(() => {
-    sceneRef.current?.update({ status, mode, temperature, swing, fan })
-  }, [status, mode, temperature, swing, fan])
+    sceneRef.current?.update({ status, mode, temperature, swing, fan, direction })
+  }, [status, mode, temperature, swing, fan, direction])
 
   useEffect(() => {
     sceneRef.current?.setForm(form)

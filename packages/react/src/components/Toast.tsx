@@ -14,11 +14,11 @@ const Toast: React.FC = () => {
   const [announcement, setAnnouncement] = useState('')
 
   useEffect(() => {
-    const { notification, how } = state
+    const { notification, how, noteMode } = state
     if (!notification || how === 'skip')
       return
     if (how === 'note')
-      show(notification, ac.mode)
+      show(notification, noteMode ?? ac.mode)
     else
       setAnnouncement(notification.message)
   }, [state.id])

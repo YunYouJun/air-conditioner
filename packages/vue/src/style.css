@@ -1430,3 +1430,370 @@ html.dark .acw-note[data-mode="hot"],
     opacity: 0;
   }
 }
+
+/* ------------------ 扩展功能（#35 / #47 / #53 / #82 / #147） ------------------ */
+.acw-room-readout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.2;
+  color: rgba(60, 72, 88, 0.72);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.acw-standby-badge {
+  padding: 1px 4px;
+  border-radius: 999px;
+  background: rgba(30, 136, 229, 0.14);
+  color: #0288d1;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.acw-unit[data-mode="hot"] .acw-standby-badge {
+  background: rgba(251, 140, 0, 0.16);
+  color: #e65100;
+}
+
+.acw-unit[data-standby="on"][data-status="on"] .acw-wind {
+  opacity: 0.32;
+}
+
+/* 固定风向（防直吹 / 平吹 / 下吹） */
+.acw-unit[data-status="on"][data-direction="up"] .acw-louver {
+  transform: translateY(2px) perspective(80px) rotateX(-12deg);
+}
+
+.acw-unit[data-status="on"][data-direction="mid"] .acw-louver {
+  transform: translateY(3px) perspective(80px) rotateX(-26deg);
+}
+
+.acw-unit[data-status="on"][data-direction="down"] .acw-louver {
+  transform: translateY(5px) perspective(80px) rotateX(-58deg);
+}
+
+.acw-unit[data-direction="up"] .acw-wind-line:nth-child(1) {
+  --acw-wind-angle: 28deg;
+}
+
+.acw-unit[data-direction="up"] .acw-wind-line:nth-child(3) {
+  --acw-wind-angle: -28deg;
+}
+
+.acw-unit[data-direction="up"] .acw-wind {
+  transform: translateY(-6px) scaleY(0.78);
+}
+
+.acw-unit[data-direction="down"] .acw-wind-line:nth-child(1) {
+  --acw-wind-angle: 6deg;
+}
+
+.acw-unit[data-direction="down"] .acw-wind-line:nth-child(3) {
+  --acw-wind-angle: -6deg;
+}
+
+.acw-unit[data-direction="down"] .acw-wind {
+  transform: translateY(4px) scaleY(1.16);
+}
+
+/* 2D 柜机：使用高优先级选择器以覆盖 [data-size="wide"] 默认规则 */
+.acw-unit[data-unit-style="tower"],
+.acw-unit[data-size][data-unit-style="tower"] {
+  width: min(100%, 220px);
+}
+
+.acw-unit[data-unit-style="tower"] .acw-shell,
+.acw-unit[data-size][data-unit-style="tower"] .acw-shell {
+  width: 100%;
+  height: 360px;
+  transform: none;
+  margin-bottom: 0;
+  border-radius: 26px 26px 14px 14px;
+  background: linear-gradient(160deg, #ffffff 0%, #f5f7fa 60%, #e7ebf0 100%);
+}
+
+.acw-unit[data-unit-style="tower"] .acw-shell .acw-energy-label {
+  top: auto;
+  bottom: 14px;
+  left: 14px;
+}
+
+.acw-unit[data-unit-style="tower"] .acw-shell .acw-display {
+  top: 162px;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.acw-unit[data-unit-style="tower"] .acw-shell .acw-logo {
+  top: 256px;
+}
+
+.acw-unit[data-unit-style="tower"] .acw-shell .acw-outlet {
+  top: 24px;
+  right: 52px;
+  left: 52px;
+  height: 122px;
+  border: 1px solid var(--acw-border-color);
+  border-radius: 16px;
+  background: linear-gradient(to bottom, #e7ecf2, #f4f6f9);
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.14);
+}
+
+.acw-unit[data-unit-style="tower"] .acw-shell .acw-vent {
+  top: 28px;
+  right: 58px;
+  bottom: auto;
+  left: 58px;
+  height: 114px;
+  border-radius: 12px;
+}
+
+.acw-unit[data-unit-style="tower"] .acw-shell .acw-louver {
+  display: none;
+}
+
+.acw-unit[data-unit-style="tower"] .acw-style-vanes {
+  position: absolute;
+  top: 32px;
+  right: 64px;
+  left: 64px;
+  height: 106px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.acw-unit[data-unit-style="tower"] .acw-style-vanes i {
+  width: 10px;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(to right, #f9fafb, #d8dee6);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  transform-origin: 50% 50%;
+  transition: transform var(--acw-motion-duration-slow) var(--acw-motion-ease-standard);
+}
+
+.acw-unit[data-unit-style="tower"][data-status="on"] .acw-style-vanes i {
+  transform: perspective(120px) rotateY(32deg);
+}
+
+.acw-unit[data-unit-style="tower"] .acw-shell .acw-led {
+  top: 150px;
+  right: 22px;
+}
+
+/* 2D 中央空调：吸顶式线性长条风口 */
+.acw-unit[data-unit-style="central"] .acw-shell,
+.acw-unit[data-size][data-unit-style="central"] .acw-shell {
+  height: 92px;
+  margin-bottom: calc(92px * (var(--acw-scale, 1) - 1));
+  border-radius: 8px;
+  background: linear-gradient(to bottom, #f7f8fa 0%, #eef1f5 100%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 2px 4px rgba(15, 23, 42, 0.08),
+    0 12px 24px -12px rgba(15, 23, 42, 0.25);
+}
+
+.acw-unit[data-unit-style="central"] .acw-shell .acw-energy-label {
+  display: none;
+}
+
+.acw-unit[data-unit-style="central"] .acw-shell .acw-logo {
+  top: 10px;
+  left: 16px;
+  right: auto;
+  text-align: left;
+}
+
+.acw-unit[data-unit-style="central"] .acw-shell .acw-display {
+  top: 8px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.acw-unit[data-unit-style="central"] .acw-shell .acw-display-temp {
+  font-size: 24px;
+}
+
+.acw-unit[data-unit-style="central"] .acw-shell .acw-display-temp small {
+  font-size: 12px;
+}
+
+.acw-unit[data-unit-style="central"] .acw-shell .acw-outlet {
+  top: 42px;
+  right: 20px;
+  left: 20px;
+  height: 30px;
+  border: 1px solid #d5dbe3;
+  border-radius: 6px;
+  background: #1c222b;
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+.acw-unit[data-unit-style="central"] .acw-shell .acw-vent,
+.acw-unit[data-unit-style="central"] .acw-shell .acw-louver {
+  display: none;
+}
+
+.acw-unit[data-unit-style="central"] .acw-style-vanes {
+  position: absolute;
+  top: 47px;
+  right: 26px;
+  left: 26px;
+  height: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.acw-unit[data-unit-style="central"] .acw-style-vanes i {
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.24);
+  transition: transform var(--acw-motion-duration-base) var(--acw-motion-ease-standard);
+}
+
+.acw-unit[data-unit-style="central"][data-status="on"] .acw-style-vanes i {
+  background: rgba(255, 255, 255, 0.5);
+  transform: scaleY(1.2);
+}
+
+.acw-unit[data-unit-style="central"] .acw-shell .acw-led {
+  top: 14px;
+  right: 8px;
+}
+
+/* 加湿 / 除螨 / 积灰 */
+.acw-humidify {
+  position: absolute;
+  top: calc(100% - 4px);
+  right: 40px;
+  left: 40px;
+  height: 48px;
+  pointer-events: none;
+}
+
+.acw-humidify i {
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff, #56ccf2);
+  opacity: 0;
+  animation: acw-humidify-float 2.2s ease-out infinite;
+}
+
+.acw-humidify i:nth-child(1) {
+  left: 18%;
+  animation-delay: 0s;
+}
+
+.acw-humidify i:nth-child(2) {
+  left: 42%;
+  animation-delay: 0.55s;
+}
+
+.acw-humidify i:nth-child(3) {
+  left: 64%;
+  animation-delay: 1.1s;
+}
+
+.acw-humidify i:nth-child(4) {
+  left: 82%;
+  animation-delay: 1.65s;
+}
+
+@keyframes acw-humidify-float {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.5);
+  }
+
+  30% {
+    opacity: 0.85;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(38px) scale(1.1);
+  }
+}
+
+.acw-mite-tag {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(171, 71, 188, 0.16);
+  color: #8e24aa;
+  font-size: 9px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.acw-mite-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 95%, rgba(255, 138, 101, 0.28), rgba(186, 104, 200, 0.12) 45%, transparent 72%);
+  pointer-events: none;
+  animation: acw-mite-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes acw-mite-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.acw-dust-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: calc(var(--acw-dust, 0.4) * 0.55);
+  background:
+    radial-gradient(circle at 22% 86%, rgba(120, 113, 108, 0.38), transparent 22%),
+    radial-gradient(circle at 54% 92%, rgba(120, 113, 108, 0.44), transparent 24%),
+    radial-gradient(circle at 80% 84%, rgba(120, 113, 108, 0.34), transparent 20%),
+    linear-gradient(to bottom, rgba(168, 162, 158, 0.08), rgba(120, 113, 108, 0.24));
+}
+
+.acw-dust-badge {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border: 1px solid rgba(180, 83, 9, 0.3);
+  border-radius: 999px;
+  background: rgba(255, 247, 237, 0.94);
+  color: #b45309;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acw-humidify i,
+  .acw-mite-glow {
+    animation: none;
+  }
+}

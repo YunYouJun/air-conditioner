@@ -1,4 +1,4 @@
-import type { AcDotRow, AcForm, AcState } from '@yunlefun-home/air-conditioner-core'
+import type { AcAirflowDirection, AcDotRow, AcForm, AcState } from '@yunlefun-home/air-conditioner-core'
 import type { Group, Material, Mesh, Object3D } from 'three'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import {
@@ -40,7 +40,10 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
 /** 场景需要的那部分状态 */
-export type AcSceneState = Pick<AcState, 'status' | 'mode' | 'temperature' | 'swing'> & { fan?: AcState['fan'] }
+export type AcSceneState = Pick<AcState, 'status' | 'mode' | 'temperature' | 'swing'> & {
+  fan?: AcState['fan']
+  direction?: AcAirflowDirection
+}
 
 export interface AcSceneOptions {
   /** 模型文件地址 */
@@ -584,13 +587,14 @@ export function createAcScene(canvas: HTMLCanvasElement, options: AcSceneOptions
     }
     const turning = turnTarget !== undefined
 
-    // 导风板：开机打开、关机合上；扫风时在打开角度上来回摆
+    // 导风板：开机打开、关机合上；扫风时在打开角度上来回摆；固定风向时停在对应角度
     if (current) {
       const open = MathUtils.degToRad(acLouverMotion[current.form].openAngle)
       if (state.swing && running && motion)
         swingClock += delta
       const swingPhase = Math.sin((swingClock / swingPeriod) * Math.PI * 2)
-      const target = state.status ? open + (state.swing ? swingPhase * 0.22 : 0) : 0
+      const fixedFactor = state.direction === 'up' ? 0.35 : state.direction === 'down' ? 1.35 : state.direction === 'mid' ? 0.85 : 1
+      const target = state.status ? (state.swing ? open + swingPhase * 0.22 : open * fixedFactor) : 0
       louverAngle = motion ? MathUtils.damp(louverAngle, target, 6, delta / 1000) : target
       for (const mover of current.movers)
         mover.rotation.x = louverAngle
