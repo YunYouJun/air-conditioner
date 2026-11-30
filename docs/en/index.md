@@ -33,6 +33,7 @@ features:
 
 <script setup>
 import MasterMemeCard from '../.vitepress/components/MasterMemeCard.vue'
+import OutdoorCondenser from '../.vitepress/components/OutdoorCondenser.vue'
 import StorePriceBoard from '../.vitepress/components/StorePriceBoard.vue'
 </script>
 
@@ -45,6 +46,10 @@ Available across standard & wide wall units, corner floating widgets, 3D wall & 
 ## “Hey, what do you do for a living?”
 
 <MasterMemeCard />
+
+## Cyber Outdoor Condenser
+
+<OutdoorCondenser />
 
 Want to cool down right away? Step into the [Cloud AC Showroom (ac.yunyoujun.cn)](https://ac.yunyoujun.cn/), or furnish a full 3D apartment at [YunLeFun Home (home.yunle.fun)](https://home.yunle.fun).
 
