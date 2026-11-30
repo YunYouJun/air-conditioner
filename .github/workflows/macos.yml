@@ -29,10 +29,10 @@ jobs:
       run:
         working-directory: apps/macos
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check out HomeDeviceKit
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: YunLeFun/home
           ref: 932bb3a1ad908097586631ad3bd641443a2c81ca # Home 0.2.2
