@@ -18,36 +18,38 @@ allowBuilds:
   esbuild: false
 
 catalog:
-  '@antfu/eslint-config': ^9.5.1
+  '@antfu/eslint-config': ^10.0.0
   '@iconify-json/mdi': ^1.2.3
-  '@playwright/test': ^1.64.1
-  '@types/node': ^26.6.5
-  '@types/react': ^19.3.0
+  '@playwright/test': ^1.65.1
+  '@types/node': ^26.6.11
+  '@types/react': ^19.3.3
   '@types/react-dom': ^19.3.0
   '@types/react-gtm-module': 2.0.4
-  '@types/three': ^0.186.0
-  '@unocss/reset': ^66.11.0
-  '@vitejs/plugin-react': ^6.1.2
-  '@vitejs/plugin-vue': ^6.0.10
+  '@types/three': ^0.187.0
+  '@unocss/reset': ^66.13.0
+  '@vitejs/plugin-react': ^6.3.0
+  '@vitejs/plugin-vue': ^6.0.11
   bumpp: ^12.3.0
-  eslint: ^10.12.0
-  happy-dom: ^21.0.1
+  eslint: ^10.16.0
+  happy-dom: ^21.0.4
   miniprogram-api-typings: ^5.3.1
   react: ^19.3.1
   react-dom: ^19.3.1
   react-gtm-module: 2.0.11
-  sass: ^1.105.1
-  three: ^0.186.1
-  tsdown: ^0.23.1
-  typescript: ^6.0.3
-  unocss: ^66.11.0
-  unplugin-vue: ^8.0.0
+  sass: ^1.108.2
+  three: ^0.187.0
+  tsdown: ^0.23.7
+  # ESLint and vue-tsc still import the TypeScript 6 JavaScript API.
+  typescript: npm:@typescript/typescript6@^6.0.2
+  typescript7: npm:typescript@^7.0.2
+  unocss: ^66.13.0
+  unplugin-vue: ^8.0.1
   usehooks-ts: ^3.1.1
-  vite: ^8.3.4
+  vite: ^8.4.0
   vite-plugin-pwa: ^2.0.0
   vitepress: ^1.6.4
-  vitepress-theme-yunlefun: 0.4.3
-  vitest: ^5.0.4
-  vue: ^3.5.44
-  vue-tsc: ^3.3.13
+  vitepress-theme-yunlefun: 0.4.4
+  vitest: ^5.1.2
+  vue: ^3.5.46
+  vue-tsc: ^3.3.14
   weapp-vite: ^7.12.2

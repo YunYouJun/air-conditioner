@@ -23,8 +23,6 @@
     "noFallthroughCasesInSwitch": true,
     "noEmit": true,
     "allowSyntheticDefaultImports": true,
-    "esModuleInterop": false,
-    "ignoreDeprecations": "6.0",
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
     "skipLibCheck": false

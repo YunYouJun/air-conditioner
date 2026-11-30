@@ -1,5 +1,5 @@
 {
-  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.tsdk": "node_modules/@typescript/old/lib",
 
   // Enable the ESlint flat config support
   "eslint.experimental.useFlatConfig": true,

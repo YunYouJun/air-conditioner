@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.4.4",
   "private": true,
-  "packageManager": "pnpm@12.11.2",
+  "packageManager": "pnpm@12.23.0",
   "description": "云空调，便携小空调",
   "author": {
     "url": "https://www.yunyoujun.cn",
@@ -57,6 +57,7 @@
     "eslint": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
+    "typescript7": "catalog:",
     "vitest": "catalog:"
   }
 }

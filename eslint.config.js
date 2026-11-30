@@ -8,6 +8,7 @@ export default antfu({
     'apps/weapp/.weapp-vite',
   ],
   rules: {
+    'antfu/reasonable-newline': 'off',
     'no-use-before-define': 'off',
     'react/react-in-jsx-scope': 'off',
     'react/display-name': 'off',
