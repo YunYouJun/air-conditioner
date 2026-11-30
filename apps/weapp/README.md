@@ -10,7 +10,7 @@
 - **核心复用**：直接通过 pnpm `workspace:*` 打包 `packages/core`
 - **原生体验增强**：
   - 本地音频（`di.m4a`、`ac-work.m4a`、`air-extractor-fan.m4a`）随包离线加载，断网可用
-  - `Digital-7 Mono` 数码管字体通过 `wx.loadFontFace` 渐进增强加载，离线或未配置下载域名时自动回退至等宽字体
+  - `Digital-7 Mono` 数码管字体随小程序打包，通过全局样式和 `wx.loadFontFace` 加载。字体注册失败时回退至等宽字体
   - `wx.createWebAudioContext()` 无缝循环风声 + 合成现代静音室内机风声（支持 `wx.createInnerAudioContext()` 兜底），已配置 `obeyMuteSwitch: false` 与 `mixWithOther: true`
   - 分级 `wx.vibrateShort` 触感反馈与长按连续调温
   - 深浅色模式自适应（`darkmode: true`）、屏幕常亮切换与状态转发分享

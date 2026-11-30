@@ -1,10 +1,11 @@
-const DIGITAL_FONT_URL = 'https://cdn.jsdelivr.net/npm/@yunlefun-home/air-conditioner-widget@0.4.4/dist/embed/assets/fonts/digital-7-mono.ttf'
+import { DIGITAL_FONT_DATA_URI } from './digital-font-data'
+
 let fontLoadPromise: Promise<boolean> | undefined
 
 /**
  * Load the Digital-7 Mono font into the Mini Program runtime once across WebView,
- * Native, and Skyline scopes. Falls back gracefully to monospace system fonts when
- * offline or when the CDN domain is not allowlisted.
+ * Native, and Skyline scopes using the bundled font. If registration fails,
+ * the components fall back to system monospace fonts.
  *
  * @returns Whether the font registered successfully
  */
@@ -22,7 +23,7 @@ export function loadDigitalFont(): Promise<boolean> {
       wx.loadFontFace({
         global: true,
         family: 'Digital-7 Mono',
-        source: `url("${DIGITAL_FONT_URL}")`,
+        source: `url("${DIGITAL_FONT_DATA_URI}")`,
         scopes: ['webview', 'native', 'skyline'] as WechatMiniprogram.LoadFontFaceOption['scopes'],
         success: () => resolve(true),
         fail: () => resolve(false),
