@@ -86,11 +86,43 @@ export function buildSvgDataUri(
 }
 
 /**
- * YunYouJun cloud logo SVG encoded as a Base64 data URI (dark stroke for light housing).
+ * YunYouJun cloud logo SVG encoded as a Base64 data URI (slate stroke for light housing).
  */
 export const YUN_LOGO_SVG_DATA_URI: string = `data:image/svg+xml;base64,${encodeBase64Utf8(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 845 570"><g transform="translate(10,10)" fill="none" stroke="#1e293b" stroke-width="24" stroke-linejoin="round"><path d="M688.48 138.48H825v275H688.48V550h-550V413.48H0v-275h138.48V0h550v138.48Z"/><path d="M277 175v200M551 175v200" stroke-linecap="round"/></g></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="32" viewBox="0 0 48 32" fill="none"><path d="M12.5 2H35.5Q38 2 38 4.5V9H42.5Q45 9 45 11.5V20.5Q45 23 42.5 23H38V27.5Q38 30 35.5 30H12.5Q10 30 10 27.5V23H5.5Q3 23 3 20.5V11.5Q3 9 5.5 9H10V4.5Q10 2 12.5 2Z" stroke="#334155" stroke-width="3.6" stroke-linejoin="round"/><path d="M17.5 12.5V19.5M30.5 12.5V19.5" stroke="#334155" stroke-width="3.6" stroke-linecap="round"/></svg>',
 )}`
+
+/**
+ * Accent mode for the air conditioner brand mark.
+ */
+export type BrandLogoAccentMode = 'off' | 'cold' | 'hot'
+
+const BRAND_LOGO_PALETTE: Record<BrandLogoAccentMode, { ink: string, accent: string, wind: string }> = {
+  off: { ink: '#334155', accent: '#64748b', wind: '#94a3b8' },
+  cold: { ink: '#0f172a', accent: '#0284c7', wind: '#0ea5e9' },
+  hot: { ink: '#1c1917', accent: '#ea580c', wind: '#f97316' },
+}
+
+/**
+ * Build a Base64-encoded SVG data URI for the air conditioner brand mark.
+ *
+ * @param mode - Active accent mode ('off', 'cold', or 'hot')
+ * @returns Data URI suitable for WeChat `<image src>`
+ */
+export function buildBrandLogoDataUri(mode: BrandLogoAccentMode): string {
+  const { ink, accent, wind } = BRAND_LOGO_PALETTE[mode]
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="2.5" y="4.5" width="23" height="11.5" rx="3.5" fill="#ffffff" stroke="${ink}" stroke-width="1.75"/><rect x="6.5" y="12" width="15" height="2" rx="1" fill="${accent}"/><circle cx="21" cy="8.25" r="1.25" fill="${accent}"/><path d="M8.5 19.2C8 20.8 7.2 22 6.2 23M14 19.2V23.6M19.5 19.2C20 20.8 20.8 22 21.8 23" stroke="${wind}" stroke-width="1.8" stroke-linecap="round"/></svg>`
+  return `data:image/svg+xml;base64,${encodeBase64Utf8(svg)}`
+}
+
+/**
+ * Pre-encoded AC brand mark data URIs keyed by accent mode.
+ */
+export const AC_BRAND_LOGO_URIS: Record<BrandLogoAccentMode, string> = {
+  off: buildBrandLogoDataUri('off'),
+  cold: buildBrandLogoDataUri('cold'),
+  hot: buildBrandLogoDataUri('hot'),
+}
 
 /**
  * Compute a cache key covering all inputs that affect remote icon URIs.

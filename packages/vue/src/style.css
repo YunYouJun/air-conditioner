@@ -213,11 +213,12 @@ html.dark .acw-note[data-mode="hot"],
 
 .acw-logo img {
   display: block;
-  width: 12px;
+  width: 15px;
   /* 按 Logo 原图比例占好位置：图片加载失败时也不变形、不撑开 */
-  aspect-ratio: 845 / 570;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
   margin: 0 auto;
+  opacity: 0.76;
 }
 
 /* 出风口线：面板与底部弧面的分界 */

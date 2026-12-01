@@ -100,16 +100,45 @@
   align-items: center;
 }
 
+.sp-brand-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-right: 8px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.sp-brand-badge--off {
+  background: linear-gradient(135deg, #ffffff 0%, #e8eef5 100%);
+  border: 1px solid rgba(100, 116, 139, 0.18);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.sp-brand-badge--cold {
+  background: linear-gradient(135deg, #f0f9ff 0%, #d8f0fe 100%);
+  border: 1px solid rgba(2, 132, 199, 0.2);
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.14);
+}
+
+.sp-brand-badge--hot {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffe4c4 100%);
+  border: 1px solid rgba(234, 88, 12, 0.2);
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.14);
+}
+
 .sp-brand-logo {
-  width: 20px;
-  height: 14px;
-  margin-right: 6px;
+  width: 18px;
+  height: 18px;
 }
 
 .sp-brand-name {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
-  color: #1e293b;
+  color: #0f172a;
+  letter-spacing: 0.2px;
 }
 
 .sp-status-pill {
@@ -208,11 +237,11 @@
 
 .sp-ac-center-logo {
   position: absolute;
-  top: 46px;
+  top: 57px;
   left: 50%;
-  width: 26px;
-  height: 18px;
-  margin-left: -13px;
+  width: 15px;
+  height: 10px;
+  margin-left: -7.5px;
   opacity: 0.72;
 }
 

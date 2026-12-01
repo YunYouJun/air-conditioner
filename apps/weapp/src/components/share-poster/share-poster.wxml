@@ -19,7 +19,9 @@
 
           <view class="sp-header">
             <view class="sp-brand">
-              <image class="sp-brand-logo" src="{{logoUri}}" mode="aspectFit" />
+              <view class="sp-brand-badge sp-brand-badge--{{posterCopy.accentMode}}">
+                <image class="sp-brand-logo" src="{{brandLogoUri}}" mode="aspectFit" />
+              </view>
               <text class="sp-brand-name">便携夏日云空调</text>
             </view>
             <view class="sp-status-pill sp-status-pill--{{posterCopy.accentMode}}">

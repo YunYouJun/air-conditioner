@@ -2,7 +2,7 @@ import type { AcFanSpeed, AcMode, AcSoundMode, AcState } from '@yunlefun-home/ai
 import type { SnapshotNodeLike } from '../../utils/poster'
 import type { SharePosterCopy } from '../../utils/share'
 import { triggerHaptic } from '../../utils/haptics'
-import { YUN_LOGO_SVG_DATA_URI } from '../../utils/icons'
+import { AC_BRAND_LOGO_URIS, YUN_LOGO_SVG_DATA_URI } from '../../utils/icons'
 import { captureSnapshotToFile, openShareImageMenu, removeTempPosterFile } from '../../utils/poster'
 import { buildSharePosterCopy, buildShareQuery } from '../../utils/share'
 
@@ -68,6 +68,7 @@ Component({
   },
 
   data: {
+    brandLogoUri: AC_BRAND_LOGO_URIS.off,
     logoUri: YUN_LOGO_SVG_DATA_URI,
     mpCodeSrc: '/assets/images/mp-code.png',
     posterCopy: DEFAULT_POSTER_COPY,
@@ -93,8 +94,10 @@ Component({
         swing: this.data.swing,
         sound: this.data.sound as AcSoundMode,
       }
+      const posterCopy = buildSharePosterCopy(state, { roomTempText, standby })
       this.setData({
-        posterCopy: buildSharePosterCopy(state, { roomTempText, standby }),
+        posterCopy,
+        brandLogoUri: AC_BRAND_LOGO_URIS[posterCopy.accentMode],
       })
     },
   },

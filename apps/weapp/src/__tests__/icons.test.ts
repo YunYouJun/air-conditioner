@@ -2,6 +2,8 @@ import { Buffer } from 'node:buffer'
 import { defaultAcState } from '@yunlefun-home/air-conditioner-core'
 import { describe, expect, it } from 'vitest'
 import {
+  AC_BRAND_LOGO_URIS,
+  buildBrandLogoDataUri,
   buildSvgDataUri,
   getRemoteIconCacheKey,
   getRemoteIconUris,
@@ -23,7 +25,29 @@ describe('weapp SVG icon utilities', () => {
     expect(decoded).not.toContain('<style')
 
     const logoSvg = decodeSvgBase64Uri(YUN_LOGO_SVG_DATA_URI)
-    expect(logoSvg).toContain('viewBox="0 0 845 570"')
+    expect(logoSvg).toContain('viewBox="0 0 48 32"')
+    expect(logoSvg).toContain('stroke="#334155"')
+    expect(logoSvg).not.toContain('<style')
+  })
+
+  it('encodes mode-reactive AC brand mark URIs without <style> tags', () => {
+    const offSvg = decodeSvgBase64Uri(AC_BRAND_LOGO_URIS.off)
+    const coldSvg = decodeSvgBase64Uri(AC_BRAND_LOGO_URIS.cold)
+    const hotSvg = decodeSvgBase64Uri(AC_BRAND_LOGO_URIS.hot)
+
+    expect(offSvg).toContain('viewBox="0 0 28 28"')
+    expect(offSvg).toContain('#64748b')
+    expect(offSvg).not.toContain('<style')
+
+    expect(coldSvg).toContain('viewBox="0 0 28 28"')
+    expect(coldSvg).toContain('#0284c7')
+    expect(coldSvg).not.toContain('<style')
+
+    expect(hotSvg).toContain('viewBox="0 0 28 28"')
+    expect(hotSvg).toContain('#ea580c')
+    expect(hotSvg).not.toContain('<style')
+
+    expect(buildBrandLogoDataUri('cold')).toBe(AC_BRAND_LOGO_URIS.cold)
   })
 
   it('generates distinct colored icon URIs and stable cache keys', () => {
