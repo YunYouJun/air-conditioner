@@ -138,6 +138,7 @@ export const widgetStyleText = `:host {
 
 .acw-unit {
   width: min(100%, 360px);
+  margin: 0 auto;
   /* 指针跟随的轻微 3D 倾斜（--acw-tilt-* 由组件写入，仅精细指针且未开启减少动效时） */
   transform: perspective(var(--acw-perspective, 800px)) rotateX(var(--acw-tilt-x, 0deg)) rotateY(var(--acw-tilt-y, 0deg));
   transition: transform var(--acw-motion-duration-slow) var(--acw-motion-ease-standard);
