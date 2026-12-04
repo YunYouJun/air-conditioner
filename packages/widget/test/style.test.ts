@@ -21,6 +21,5 @@ describe('widget styles', () => {
     const reactCss = readFileSync(new URL('../../react/src/lib/style.css', import.meta.url), 'utf8')
 
     expect(reactCss).toBe(vueCss)
-    expect(vueCss).toMatch(/\.acw-unit \{[^}]*margin: 0 auto;/s)
   })
 })

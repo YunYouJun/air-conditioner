@@ -21,12 +21,14 @@ test('supports extra AC features: styles, sound profile, standby, direction, hum
   const stylesGroup = panel.getByRole('group', { name: '2D空调款式' })
   await stylesGroup.getByRole('button', { name: '柜机' }).click()
   await expect(page.locator('.acw-unit')).toHaveAttribute('data-unit-style', 'tower')
+  const stageBox = (await page.locator('.ac-stage').boundingBox())!
   const towerBox = (await page.locator('.acw-shell').boundingBox())!
   const towerOutlet = (await page.locator('.acw-outlet').boundingBox())!
   const towerEnergy = (await page.locator('.acw-energy-label').boundingBox())!
   const towerSaving = (await page.locator('.energy-saving-label').boundingBox())!
   expect(towerBox.width).toBeLessThan(260)
   expect(towerBox.height).toBeGreaterThan(300)
+  expect(Math.abs((towerBox.x + towerBox.width / 2) - (stageBox.x + stageBox.width / 2))).toBeLessThanOrEqual(1)
   expect(Math.abs(towerEnergy.y - towerSaving.y)).toBeLessThanOrEqual(2)
   expect(towerSaving.x).toBeGreaterThanOrEqual(towerEnergy.x + towerEnergy.width - 1)
   expect(towerEnergy.y).toBeGreaterThanOrEqual(towerOutlet.y + towerOutlet.height)
