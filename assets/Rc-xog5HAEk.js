@@ -1,0 +1,1 @@
+import{j as e,k as t,w as n}from"./index-C5HwbO5f.js";import{a as r,n as i,t as a}from"./boot-KFzwkH4O.js";var o=e(t(),1),s=n(),c=()=>(i(),(0,o.useLayoutEffect)(a,[]),(0,s.jsx)(r,{acSound:!1}));export{c as default};
