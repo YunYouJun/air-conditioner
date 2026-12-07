@@ -8,7 +8,7 @@ type Placement = 'top-right' | 'top-left'
 type Audio = 'muted' | 'sound'
 type Locale = 'zh' | 'en'
 
-const CDN_VERSION = '0.4.4'
+const CDN_VERSION = '0.5.0'
 
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
@@ -36,8 +36,6 @@ const t = computed(() => isEn.value
       copied: 'Copied! Ready to paste',
       copyFailed: 'Copy failed—select the code manually',
       fees: 'Call-out $0 · High-altitude fee $0 · Lifetime placebo-cooling warranty',
-      localeNoteScript: 'requires the self-hosted /widget/embed.js built from source (the pinned 0.4.4 CDN script still shows Chinese labels until the next npm release).',
-      localeNoteNpm: 'requires @yunlefun-home/air-conditioner-widget built from main or the next release after 0.4.4.',
     }
   : {
       kicker: '装机工单 · 现场出单',
@@ -52,8 +50,6 @@ const t = computed(() => isEn.value
       copied: '已复制，师傅马上出发',
       copyFailed: '复制失败，请手动选中代码',
       fees: '上门费 ¥0 · 高空作业费 ¥0 · 终身包心理降温',
-      localeNoteScript: '需要从仓库源码自托管 /widget/embed.js（固定的 0.4.4 CDN 脚本仍为中文，随下一版 npm 发布生效）。',
-      localeNoteNpm: '需要从仓库 main 分支构建 @yunlefun-home/air-conditioner-widget，或等待 0.4.4 之后的下一版发布。',
     })
 
 const methodOptions = computed<{ value: Method, label: string }[]>(() => isEn.value
@@ -71,9 +67,7 @@ const code = computed(() => {
   const sound = audio.value === 'sound'
   const en = locale.value === 'en'
   if (method.value === 'script') {
-    const src = en
-      ? '/widget/embed.js'
-      : `https://cdn.jsdelivr.net/npm/@yunlefun-home/air-conditioner-widget@${CDN_VERSION}/dist/embed/embed.js`
+    const src = `https://cdn.jsdelivr.net/npm/@yunlefun-home/air-conditioner-widget@${CDN_VERSION}/dist/embed/embed.js`
     const lines = [
       '<script',
       '  defer',
@@ -115,10 +109,6 @@ const code = computed(() => {
     comment.cleanup,
   ].join('\n')
 })
-
-const showLocaleNote = computed(() => locale.value === 'en')
-const localeNoteAttr = computed(() => (method.value === 'script' ? 'data-locale' : 'locale'))
-const localeNoteText = computed(() => (method.value === 'script' ? t.value.localeNoteScript : t.value.localeNoteNpm))
 
 type CopyState = 'idle' | 'copied' | 'failed'
 const copyState = ref<CopyState>('idle')
@@ -203,10 +193,6 @@ const copyLabel = computed(() => {
       <span class="ticket__lang">{{ method === 'script' ? 'html' : 'ts' }}</span>
       <pre :aria-label="t.codeLabel" tabindex="0"><code>{{ code }}</code></pre>
     </div>
-
-    <p v-if="showLocaleNote" class="ticket__note">
-      <code>{{ localeNoteAttr }}</code> {{ localeNoteText }}
-    </p>
 
     <footer class="ticket__foot">
       <span class="ticket__fees">{{ t.fees }}</span>
@@ -436,17 +422,6 @@ const copyLabel = computed(() => {
   border-radius: 12px;
   outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 2px;
-}
-
-.ticket__note {
-  margin: 10px 0 0;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px dashed color-mix(in srgb, #f59e0b 50%, var(--vp-c-divider));
-  background: color-mix(in srgb, #f59e0b 8%, transparent);
-  color: var(--vp-c-text-2);
-  font-size: 12.5px;
-  line-height: 1.6;
 }
 
 .ticket__foot {

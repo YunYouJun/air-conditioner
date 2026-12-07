@@ -15,7 +15,7 @@ npx skills add YunYouJun/air-conditioner
 
 Live demo: <https://docs.ac.yunyoujun.cn/guide/ai-skin> (English: `/en/guide/ai-skin`).
 
-> Note: Shadow DOM `::part()` hooks, `locale`, and `createAirConditionerHeadless` live on `main` (and ship in the next release after `v0.4.4`). If your project is pinned to `0.4.4` or earlier, build from `main` or upgrade once released.
+> Note: Shadow DOM `::part()` hooks, `locale`, and `createAirConditionerHeadless` require `v0.5.0` or later on npm / jsDelivr. If your project is pinned to `0.4.4` or earlier, upgrade to `0.5.0+`.
 
 ## Pick a tier
 

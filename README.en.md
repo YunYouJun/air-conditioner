@@ -79,12 +79,12 @@ const widget = mountAirConditioner(document.body, {
 Add this script to your site's shared header or footer:
 
 ```html
-<script defer src="https://cdn.jsdelivr.net/npm/@yunlefun-home/air-conditioner-widget@0.4.4/dist/embed/embed.js" data-placement="top-right"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@yunlefun-home/air-conditioner-widget@0.5.0/dist/embed/embed.js" data-placement="top-right"></script>
 ```
 
 The unit sits in the top corner with a collapsible remote below. Use touch, click, or the keyboard to open it, and Escape to close it. Set `data-placement="top-left"` for the left corner or `data-audio="true"` to enable audio. Fonts and audio load alongside the script; no npm package is required.
 
-> Note: English labels (`locale: 'en'` / `data-locale="en"`) and Shadow DOM `::part()` styling hooks are implemented on `main` (usable from source today, publishing to npm and jsDelivr in the next release after `v0.4.4`).
+> Note: English labels (`locale: 'en'` / `data-locale="en"`) and Shadow DOM `::part()` styling hooks ship in `v0.5.0+` on both npm and jsDelivr.
 
 Use the [interactive install builder](https://docs.ac.yunyoujun.cn/en/guide/floating-widget) to generate a work-order snippet with a pinned jsDelivr version; for self-hosting and SPA integration, see the [installation guide](docs/en/guide/floating-widget.md).
 
@@ -115,7 +115,7 @@ Two customization tiers are supported:
 - **Tier 1 (Skin via CSS parts)**: Theme `@yunlefun-home/air-conditioner-widget` using `--acw-*` variables and `::part()` selectors.
 - **Tier 2 (Headless custom shell)**: Build any custom React (`useSyncExternalStore`), Vue, or vanilla JS shell (e.g., retro window AC, cyber neon, 8-bit pixel) with `createAirConditionerHeadless` and prop getters (`getAcRootAttrs`, `getAcButtonAttrs`, etc.) exported from `@yunlefun-home/air-conditioner-core`.
 
-> Tier 1 `::part()` hooks and Tier 2 `createAirConditionerHeadless` are ready on `main` and will be included in the next npm release after `v0.4.4`. See the [AI Custom Skins guide](https://docs.ac.yunyoujun.cn/en/guide/ai-skin) for live examples and prompts.
+> Tier 1 `::part()` hooks and Tier 2 `createAirConditionerHeadless` ship in `v0.5.0+` on npm. See the [AI Custom Skins guide](https://docs.ac.yunyoujun.cn/en/guide/ai-skin) for live examples and prompts.
 
 ## Deploy It Yourself
 

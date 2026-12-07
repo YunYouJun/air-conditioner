@@ -83,12 +83,12 @@ const widget = mountAirConditioner(document.body, {
 把下面的脚本放到博客或网站的全局模板中：
 
 ```html
-<script defer src="https://cdn.jsdelivr.net/npm/@yunlefun-home/air-conditioner-widget@0.4.4/dist/embed/embed.js" data-placement="top-right"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@yunlefun-home/air-conditioner-widget@0.5.0/dist/embed/embed.js" data-placement="top-right"></script>
 ```
 
 机身固定在右上角，遥控器在右下角点击展开；支持触屏、键盘和 `Esc` 收起。改为 `data-placement="top-left"` 可安装在左侧，加上 `data-audio="true"` 可启用音效。字体与音频随脚本加载，无需 npm 包。
 
-> 注：英文界面支持（`locale: 'en'` / `data-locale="en"`）与 Shadow DOM `::part()` 皮肤定制接口已在 `main` 分支实现，可从源码构建使用，并将于 `v0.4.4` 后的下个版本发布到 npm 与 jsDelivr。
+> 注：`v0.5.0` 起已内置英文界面支持（`locale: 'en'` / `data-locale="en"`）与 Shadow DOM `::part()` 皮肤定制接口，可直接通过 npm 与 jsDelivr 使用。
 
 [安装演示与工单生成器](https://docs.ac.yunyoujun.cn/guide/floating-widget)提供可交互装机代码生成与固定版本的 jsDelivr 安装代码；自托管和 SPA 接入见[完整安装说明](docs/guide/floating-widget.md)。
 
@@ -119,7 +119,7 @@ npx skills add YunYouJun/air-conditioner
 - **Tier 1（轻量换皮）**：直接给 `@yunlefun-home/air-conditioner-widget` 注入 `--acw-*` CSS 变量与 `::part()` 样式。
 - **Tier 2（无头高定外壳）**：使用 `@yunlefun-home/air-conditioner-core` 导出的 `createAirConditionerHeadless` 与 `getAcRootAttrs`、`getAcButtonAttrs` 等 Prop Getters，在 React（`useSyncExternalStore`）、Vue 或原生 JS 中手绘或让 AI 生成复古窗机、赛博霓虹、8-bit 像素风等任意外壳，自动保留 16–31°C、制冷/制热/静音音效、扫风与可访问性状态。
 
-> Tier 1 `::part()` 与 Tier 2 `createAirConditionerHeadless` 已在 `main` 分支就绪，将在 `v0.4.4` 后的下个 npm 版本正式发布；详细示例见 [AI 定制皮肤指南](https://docs.ac.yunyoujun.cn/guide/ai-skin)。
+> Tier 1 `::part()` 与 Tier 2 `createAirConditionerHeadless` 自 `v0.5.0` 起已随 npm 包正式发布；详细示例见 [AI 定制皮肤指南](https://docs.ac.yunyoujun.cn/guide/ai-skin)。
 
 ## 自行部署
 

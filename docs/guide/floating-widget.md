@@ -76,7 +76,7 @@ const widget = mountAirConditioner(document.body, {
 ```html
 <script
   defer
-  src="https://cdn.jsdelivr.net/npm/@yunlefun-home/air-conditioner-widget@0.4.4/dist/embed/embed.js"
+  src="https://cdn.jsdelivr.net/npm/@yunlefun-home/air-conditioner-widget@0.5.0/dist/embed/embed.js"
   data-placement="top-right"
 ></script>
 ```
@@ -88,7 +88,7 @@ const widget = mountAirConditioner(document.body, {
 | `data-placement` | `top-right` | 设为 `top-left` 可移到左侧 |
 | `data-audio` | `false` | 设为 `true` 启用音效，用户操作后才播放 |
 | `data-storage-key` | `ac:embed` | 本站的状态存储键；不同博客无需共用状态 |
-| `data-locale` | `zh` | 设为 `en` 时遥控器按钮、LCD 与读屏文案切换为英文；随下一版 npm / 仓库构建生效，固定的 `@0.4.4` 脚本暂不支持 |
+| `data-locale` | `zh` | 设为 `en` 时遥控器按钮、LCD 与读屏文案切换为英文（`@0.5.0` 起支持） |
 
 脚本重复加载不会叠出多个挂件。SPA 网站建议把脚本放在全局模板；如果需要随路由卸载，调用 `document.querySelector('air-conditioner-embed')?.remove()`，之后重新加载脚本即可挂载。需要改变音频等初始化选项时请整页刷新。
 
