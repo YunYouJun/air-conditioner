@@ -4,6 +4,20 @@
 
 Visible improvements across web widgets, components, and CuteAC. Full commit history is on [GitHub](https://github.com/YunYouJun/air-conditioner/commits/main).
 
+## v0.5.0 (2026-12-08)
+
+### Headless Core, Web Audio & Widget
+
+- **Zero Static Audio via Web Audio**: Synthesized all button, startup, airflow, and standby acoustics with Web Audio and removed bundled `.mp3` / `.m4a` assets.
+- **Headless Primitives & AI Skinning**: Added `createAirConditionerHeadless` in `@yunlefun-home/air-conditioner-core`, `data-locale="en"` and Shadow DOM `::part()` hooks in `@yunlefun-home/air-conditioner-widget`, plus the official AI skinning skill (`npx skills add YunYouJun/air-conditioner`).
+- **Styles, Modes & Brand Mark**: Added 2D styles, airflow/comfort modes, filter cleaning, voice control, aligned tower/central energy labels, centered narrow 2D tower units ([#193](https://github.com/YunYouJun/air-conditioner/pull/193)), and unified the pixel-cloud brand mark across platforms.
+- **Cloud AC Workshop Docs**: Linked the outdoor condenser demo to showroom controls and added the chibi XiaoYun chill-atmosphere easter egg.
+
+### WeChat Mini Program & macOS (CuteAC)
+
+- **Native WeChat Mini Program**: Added `apps/weapp` built with `weapp-vite`, `glass-easel`, and Skyline, with offline digital display font and share poster.
+- **CuteAC Framing**: Reframed the 3D tower unit camera and polished focus styles, continuing with Developer ID signing and Apple notarization.
+
 ## v0.4.4 (2026-11-28)
 
 ### Web Widget & Docs

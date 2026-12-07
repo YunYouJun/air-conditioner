@@ -4,6 +4,20 @@
 
 这里记录用得到、看得见的变化。开发细节见 [GitHub 提交记录](https://github.com/YunYouJun/air-conditioner/commits/main)。
 
+## v0.5.0（2026-12-08）
+
+### 无头机芯、音效与网页挂件
+
+- **纯 Web Audio 零静态音频**：按键、开机、风声与室内待机声全部改为纯 Web Audio 数学合成，彻底移除静态 `.mp3` / `.m4a` 音频文件。
+- **无头机芯与 AI 换皮**：`@yunlefun-home/air-conditioner-core` 新增 `createAirConditionerHeadless` 行为原语；`@yunlefun-home/air-conditioner-widget` 支持 `data-locale="en"` 中英文切换与 Shadow DOM `::part()` 样式钩子；上线官方 AI 换皮 Skill（`npx skills add YunYouJun/air-conditioner`）。
+- **外观、模式与交互升级**：新增多套 2D 外观、送风/舒适模式、滤网清洁与语音控制，补齐柜机/中央空调能效标识，修复 2D 窄款柜机居中对齐（[#193](https://github.com/YunYouJun/air-conditioner/pull/193)），并统一跨端像素云品牌标识。
+- **云空调装机店**：双语文档站新增赛博室外机实时联动与 Q 版小云冷场彩蛋。
+
+### 微信小程序与 macOS（CuteAC）
+
+- **原生微信小程序**：新增基于 `weapp-vite`、`glass-easel` 与 Skyline 的原生微信小程序，内置离线数码管字体与分享海报。
+- **CuteAC 视角优化**：微调 macOS 3D 柜机取景构图与焦点样式，沿用 Developer ID 签名与 Apple 公证。
+
 ## v0.4.4（2026-11-28）
 
 ### 网页挂件与部署
