@@ -26,7 +26,7 @@
 
 /* 与遥控器按键同一套语言：白底、圆润、轻阴影，按下时内陷并着色 */
 .ac-chip {
-  --ac-chip-accent: #0288d1;
+  --ac-chip-accent: #0369a1;
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -78,7 +78,7 @@
 }
 
 .hot-color .ac-chip {
-  --ac-chip-accent: #fb8c00;
+  --ac-chip-accent: #a64407;
 }
 
 html.dark .ac-chip {
@@ -177,19 +177,19 @@ html.dark .hot-color .ac-chip {
 
     &[aria-pressed='true'] {
       background: #fff;
-      color: var(--ac-chip-accent, #0288d1);
+      color: var(--ac-chip-accent, #0369a1);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--ac-chip-accent, #0288d1);
+      outline: 2px solid var(--ac-chip-accent, #0369a1);
       outline-offset: 1px;
     }
   }
 }
 
 .hot-color .ac-segment {
-  --ac-chip-accent: #fb8c00;
+  --ac-chip-accent: #a64407;
 }
 
 html.dark .ac-segment {

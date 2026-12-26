@@ -56,3 +56,20 @@ for (const placement of ['top-left', 'top-right']) {
     })
   }
 }
+
+test('inline remote fits a narrow host and shows keyboard focus', async ({ page }) => {
+  await page.goto(`${fixture}?placement=inline`)
+  const host = page.locator('air-conditioner-widget')
+  await host.evaluate(element => element.setAttribute('style', 'width: 180px'))
+  const remote = page.locator('.acw-remote')
+  await expect(remote).toBeVisible()
+  const hostBox = (await host.boundingBox())!
+  const remoteBox = (await remote.boundingBox())!
+  expect(remoteBox.x).toBeGreaterThanOrEqual(hostBox.x)
+  expect(remoteBox.x + remoteBox.width).toBeLessThanOrEqual(hostBox.x + hostBox.width)
+
+  await page.getByRole('button', { name: 'power', exact: true }).press('Tab')
+  const add = page.getByRole('button', { name: 'add', exact: true })
+  await expect(add).toBeFocused()
+  await expect(add).toHaveCSS('outline-style', 'solid')
+})

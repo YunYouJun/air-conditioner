@@ -113,13 +113,13 @@
 .ac-mini-btn[aria-pressed='true'],
 .ac-mini-btn--primary {
   border-color: transparent;
-  background: #0288d1;
+  background: #0369a1;
   color: #fff;
 }
 
 .ac-mini-btn[aria-pressed='true']:hover:not(:disabled),
 .ac-mini-btn--primary:hover:not(:disabled) {
-  background: #0277bd;
+  background: #075985;
   color: #fff;
 }
 
@@ -174,8 +174,8 @@
 }
 
 .ac-sample-chip:hover {
-  border-color: #0288d1;
-  color: #0288d1;
+  border-color: #0369a1;
+  color: #0369a1;
 }
 
 /* ------------------------------ 拆洗挡风板弹窗（顶层 dialog） --------------------------- */
@@ -356,13 +356,13 @@ html.dark .ac-mini-btn:hover:not(:disabled):not([aria-pressed='true']):not(.ac-m
 html.dark .ac-mini-btn[aria-pressed='true'],
 html.dark .ac-mini-btn--primary {
   border-color: transparent;
-  background: #0288d1;
+  background: #0369a1;
   color: #fff;
 }
 
 html.dark .ac-mini-btn[aria-pressed='true']:hover:not(:disabled),
 html.dark .ac-mini-btn--primary:hover:not(:disabled) {
-  background: #039be5;
+  background: #075985;
 }
 
 html.dark .hot-color .ac-mini-btn[aria-pressed='true'] {
